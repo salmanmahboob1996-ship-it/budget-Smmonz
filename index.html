@@ -391,10 +391,11 @@ function render(){
   var today=todayISO();
   CUR=cycleOf(today);
   ensureCycle(CUR);
-  if(!VIEW || VIEW>CUR) VIEW=CUR;
+  var NEXT=shiftKey(CUR,1);            /* salary can land a day or two early */
+  if(!VIEW || VIEW>NEXT) VIEW=CUR;
   if(VIEW===CUR) syncCurrent(CUR);
 
-  var cd=cycleDates(VIEW), C=DB.cycles[VIEW], live=(VIEW===CUR);
+  var cd=cycleDates(VIEW), C=DB.cycles[VIEW], live=(VIEW===CUR), future=(VIEW>CUR);
   document.getElementById('cycleTitle').textContent=MON[cd.em-1]+' '+cd.ey+' cycle';
   document.getElementById('btnNow').classList.toggle('hide',live);
   document.getElementById('navNote').textContent='Today '+human(today);
@@ -403,7 +404,9 @@ function render(){
 
   var bar=document.getElementById('pastBar');
   bar.classList.toggle('hide',live);
-  if(!live) bar.innerHTML='Viewing a finished cycle. Anything you change here — amounts, ticks, salary — stays in this cycle only.';
+  if(!live) bar.innerHTML=future
+    ? 'This cycle starts '+human(cd.start)+'. Salary landed early? Tick your payday moves now — everything else ticks itself from its due date.'
+    : 'Viewing a finished cycle. Anything you change here — amounts, ticks, salary — stays in this cycle only.';
 
   if(!C){
     document.getElementById('cycleSub').textContent=human(cd.start)+' → '+human(cd.end);
@@ -451,9 +454,9 @@ function render(){
   /* the bar tracks the days of the cycle, not the payments */
   var MS=86400000, ds=new Date(cd.start), de=new Date(cd.end);
   var totalD=Math.round((de-ds)/MS)+1;
-  var dayN=live?Math.min(totalD,Math.max(1,Math.round((new Date(today)-ds)/MS)+1)):totalD;
+  var dayN=live?Math.min(totalD,Math.max(1,Math.round((new Date(today)-ds)/MS)+1)):(future?0:totalD);
   document.getElementById('pfill').style.width=(dayN/totalD*100)+'%';
-  document.getElementById('pct').textContent=live?('Day '+dayN+' of '+totalD):(totalD+' days · finished');
+  document.getElementById('pct').textContent=live?('Day '+dayN+' of '+totalD):(future?('starts '+human(cd.start)):(totalD+' days · finished'));
 
   /* grouped list */
   var host=document.getElementById('list'); host.innerHTML='';
@@ -623,7 +626,7 @@ function addExtra(){
 /* ---------- cycle navigation ---------- */
 function goCycle(step){
   var next=shiftKey(VIEW,step);
-  if(next>CUR) return;
+  if(next>shiftKey(CUR,1)) return;
   VIEW=next; EDIT=null; refresh(); scrollTo(0,0);
 }
 function goNow(){ VIEW=CUR; EDIT=null; refresh(); scrollTo(0,0); }
