@@ -392,7 +392,8 @@ function render(){
   CUR=cycleOf(today);
   ensureCycle(CUR);
   var NEXT=shiftKey(CUR,1);            /* salary can land a day or two early */
-  if(!VIEW || VIEW>NEXT) VIEW=CUR;
+  if(!VIEW) VIEW = DB.cycles[NEXT] ? NEXT : CUR;   /* a cycle created early is where the action is */
+  if(VIEW>NEXT) VIEW=CUR;
   if(VIEW===CUR) syncCurrent(CUR);
 
   var cd=cycleDates(VIEW), C=DB.cycles[VIEW], live=(VIEW===CUR), future=(VIEW>CUR);
