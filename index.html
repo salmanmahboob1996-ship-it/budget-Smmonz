@@ -426,14 +426,19 @@ function render(){
 
   /* money gone from Main beyond the logged extras is spending too — surface it as its own line */
   if(C.bal.main!=='' && C.bal.main!=null){
-    var dueMain=0, logged=0;
+    var dueMain=0, loggedX=0, sumAll=0;
     lines.forEach(function(l){
+      sumAll+=+l.v;
       if(l.a!=='main') return;
       if(!PAID[l.id]) dueMain+=+l.v;
-      else if(l.src==='x') logged+=+l.v;
+      else if(l.src==='x') loggedX+=+l.v;
     });
-    var spentMain=(+(C.cfg.personal||0))+(+(C.cfg.buffer||0))+dueMain-(+C.bal.main);
-    var unlogged=Math.round(spentMain-logged);
+    var fixedOut=(C.cfg.savings!==''&&C.cfg.savings!=null);
+    var mainBase = fixedOut
+      ? (C.cfg.salary-C.cfg.loan) - sumAll - (+C.cfg.savings) + dueMain   /* main holds the leftover */
+      : (+(C.cfg.personal||0))+(+(C.cfg.buffer||0))+dueMain;
+    if(mainBase<0) mainBase=0;
+    var unlogged=Math.round(mainBase-(+C.bal.main)-(fixedOut?0:loggedX));
     if(unlogged>=1){
       lines.push({id:'__unlogged', n:'Unlogged spending', g:'Extras', v:unlogged, a:'main', date:today, src:'v', virtual:true});
       PAID['__unlogged']=true;
@@ -549,21 +554,26 @@ function editRow(C,l){
 }
 
 function acctNote(lines,C){
-  var due={main:0,weekly:0,monthly:0}, total=0, paidSum=0;
+  var due={main:0,weekly:0,monthly:0}, total=0, logged=0, unlogged=0;
   lines.forEach(function(l){
     total+=+l.v;
-    if(!PAID[l.id]){ due[l.a]=(due[l.a]||0)+ +l.v; } else { paidSum+=+l.v; }
+    if(l.virtual){ unlogged+=+l.v; return; }
+    if(!PAID[l.id]){ due[l.a]=(due[l.a]||0)+ +l.v; }
+    else if(l.src==='x'&&l.a==='main'){ logged+=+l.v; }
   });
   var personal=+(C.cfg.personal||0), buffer=+(C.cfg.buffer||0);
-  var mainTarget    = personal + buffer + due.main;
-  var weeklyTarget  = due.weekly;
-  var monthlyTarget = due.monthly;
+  var working=C.cfg.salary-C.cfg.loan;
   var outFixed=(C.cfg.savings!==''&&C.cfg.savings!=null);
-  var outTarget = outFixed ? +C.cfg.savings : (C.cfg.salary-C.cfg.loan) - total - (personal+buffer);
+  var outTarget=outFixed ? +C.cfg.savings : working-total-(personal+buffer);
   if(outTarget<0) outTarget=0;
+  /* with a fixed savings target, Main simply holds whatever is left over */
+  var mainTarget=outFixed ? working-(total-unlogged)-outTarget+due.main : personal+buffer+due.main;
+  if(mainTarget<0) mainTarget=0;
+  var weeklyTarget=due.weekly, monthlyTarget=due.monthly;
 
   set('adMain', mainTarget, C.bal.main,
-      'Personal '+fmt(personal)+' + buffer '+fmt(buffer)+(due.main?' + '+fmt(due.main)+' due':''), true);
+      outFixed ? 'Whatever is left after commitments + savings'
+               : 'Personal '+fmt(personal)+' + buffer '+fmt(buffer)+(due.main?' + '+fmt(due.main)+' due':''), true);
   set('adWeek', weeklyTarget, C.bal.weekly, 'Groceries left to spend');
   set('adMonth',monthlyTarget,C.bal.monthly,'Bills left to pay');
   set('adOut',  outTarget,    C.bal.out,    outFixed?'Fixed savings target':'Should be transferred out');
@@ -580,14 +590,9 @@ function acctNote(lines,C){
     }
     el.innerHTML=h;
   }
-  document.getElementById('acctNote').innerHTML='Targets drop as you tick payments.';
+  document.getElementById('acctNote').innerHTML='Targets update as you tick payments and type balances.';
 
-  /* live check: the strict accounts must reconcile; Main's gap is explained as spending */
-  var logged=0, unlogged=0;
-  lines.forEach(function(l){
-    if(l.virtual){ unlogged+=+l.v; return; }
-    if(l.src==='x'&&l.a==='main'&&PAID[l.id]) logged+=+l.v;
-  });
+  /* live check: the strict accounts must reconcile; Main is explained as spending */
   var hardHold=weeklyTarget+monthlyTarget+outTarget;
   var typed=0, anyTyped=false;
   ['weekly','monthly','out'].forEach(function(k){
@@ -603,11 +608,9 @@ function acctNote(lines,C){
   }else{
     h+=' Type the balances above to compare.';
   }
-  if(C.bal.main!==''&&C.bal.main!=null){
-    var spentM=Math.round(mainTarget-C.bal.main);
-    if(spentM>0) h+='<br>Main: <b>'+fmt(spentM)+'</b> spent from personal + buffer — '+
-      fmt(Math.min(spentM,logged))+' logged'+(unlogged?' + <b>'+fmt(unlogged)+'</b> unlogged (shown in Extras)':'')+'.';
-  }
+  var spentM=Math.round(logged+unlogged);
+  if(C.bal.main!==''&&C.bal.main!=null && spentM>0)
+    h+='<br>Main: <b>'+fmt(spentM)+'</b> spent so far — '+fmt(logged)+' logged + '+fmt(unlogged)+' unlogged.';
   document.getElementById('moneyCheck').innerHTML=h;
 }
 
