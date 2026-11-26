@@ -176,6 +176,7 @@
         <label style="font-size:13px">Personal <input type="number" id="ccPersonal" style="width:90px"></label>
         <label style="font-size:13px">Buffer <input type="number" id="ccBuffer" style="width:90px"></label>
         <label style="font-size:13px">Move out (savings) <input type="number" id="ccSavings" placeholder="auto" style="width:90px"></label>
+        <label style="font-size:13px">or % of working salary <input type="number" id="ccSavingsPct" placeholder="auto" style="width:70px"></label>
         <button class="pri" onclick="saveCycleCfg()">Save</button>
         <button id="ccReset" class="hide" onclick="resetCycleCfg()">Follow setup again</button>
       </div>
@@ -195,6 +196,7 @@
         <label style="font-size:13px">Personal <input type="number" id="cfgPersonal" style="width:90px"></label>
         <label style="font-size:13px">Buffer <input type="number" id="cfgBuffer" style="width:90px"></label>
         <label style="font-size:13px">Move out (savings) <input type="number" id="cfgSavings" placeholder="auto" style="width:90px"></label>
+        <label style="font-size:13px">or % of working salary <input type="number" id="cfgSavingsPct" placeholder="auto" style="width:70px"></label>
       </div>
       <table id="tplTable"><thead><tr><th>Name</th><th>Group</th><th>Day</th><th style="text-align:right">Amount</th><th>Acct</th><th>Ends</th><th></th></tr></thead><tbody id="tplBody"></tbody></table>
       <div class="row">
@@ -316,7 +318,15 @@ function migrate(db){
   return db;
 }
 function cfgCopy(c){ return {salary:+c.salary||0, loan:+c.loan||0, personal:+c.personal||0, buffer:+c.buffer||0,
-  savings:(c.savings===''||c.savings==null)?'':+c.savings||0}; }
+  savings:(c.savings===''||c.savings==null)?'':+c.savings||0,
+  savingsPct:(c.savingsPct===''||c.savingsPct==null)?'':+c.savingsPct||0}; }
+
+/* a % of working salary (if set) always wins over a fixed amount — that is the "auto-scaling" mode */
+function savingsTarget(cfg,working){
+  if(cfg.savingsPct!==''&&cfg.savingsPct!=null) return {target:Math.round(working*(+cfg.savingsPct)), mode:'pct'};
+  if(cfg.savings!==''&&cfg.savings!=null) return {target:+cfg.savings, mode:'fixed'};
+  return {target:null, mode:'auto'};
+}
 
 /* ---------- cycle maths ---------- */
 function pad(n){ return String(n).padStart(2,'0'); }
@@ -434,9 +444,10 @@ function render(){
       if(!PAID[l.id]) dueMain+=+l.v;
       else if(l.src==='x') loggedX+=+l.v;
     });
-    var fixedOut=(C.cfg.savings!==''&&C.cfg.savings!=null);
+    var stv=savingsTarget(C.cfg, C.cfg.salary-C.cfg.loan);
+    var fixedOut=(stv.mode!=='auto');
     var mainBase = fixedOut
-      ? (C.cfg.salary-C.cfg.loan) - sumAll - (+C.cfg.savings) + dueMain   /* main holds the leftover */
+      ? (C.cfg.salary-C.cfg.loan) - sumAll - stv.target + dueMain   /* main holds the leftover */
       : (+(C.cfg.personal||0))+(+(C.cfg.buffer||0))+dueMain;
     if(mainBase<0) mainBase=0;
     var unlogged=Math.round(mainBase-(+C.bal.main)-(fixedOut?0:loggedX));
@@ -564,10 +575,11 @@ function acctNote(lines,C){
   });
   var personal=+(C.cfg.personal||0), buffer=+(C.cfg.buffer||0);
   var working=C.cfg.salary-C.cfg.loan;
-  var outFixed=(C.cfg.savings!==''&&C.cfg.savings!=null);
-  var outTarget=outFixed ? +C.cfg.savings : working-total-(personal+buffer);
+  var stv=savingsTarget(C.cfg, working);
+  var outFixed=(stv.mode!=='auto');
+  var outTarget=outFixed ? stv.target : working-total-(personal+buffer);
   if(outTarget<0) outTarget=0;
-  /* with a fixed savings target, Main simply holds whatever is left over */
+  /* with a fixed or % savings target, Main simply holds whatever is left over */
   var mainTarget=outFixed ? working-(total-unlogged)-outTarget+due.main : personal+buffer+due.main;
   if(mainTarget<0) mainTarget=0;
   var weeklyTarget=due.weekly, monthlyTarget=due.monthly;
@@ -577,7 +589,8 @@ function acctNote(lines,C){
                : 'Personal '+fmt(personal)+' + buffer '+fmt(buffer)+(due.main?' + '+fmt(due.main)+' due':''), true);
   set('adWeek', weeklyTarget, C.bal.weekly, 'Groceries left to spend');
   set('adMonth',monthlyTarget,C.bal.monthly,'Bills left to pay');
-  set('adOut',  outTarget,    C.bal.out,    outFixed?'Fixed savings target':'Should be transferred out');
+  set('adOut',  outTarget,    C.bal.out,    stv.mode==='pct' ? Math.round(C.cfg.savingsPct*100)+'% of working salary'
+                                            : (stv.mode==='fixed' ? 'Fixed savings target' : 'Should be transferred out'));
 
   function set(id,target,actual,label,spendAcct){
     var el=document.getElementById(id); if(!el) return;
@@ -644,6 +657,7 @@ function renderCycleCfg(C,live){
   document.getElementById('ccPersonal').value=C.cfg.personal;
   document.getElementById('ccBuffer').value=C.cfg.buffer;
   document.getElementById('ccSavings').value=(C.cfg.savings===''||C.cfg.savings==null)?'':C.cfg.savings;
+  document.getElementById('ccSavingsPct').value=(C.cfg.savingsPct===''||C.cfg.savingsPct==null)?'':Math.round(C.cfg.savingsPct*100);
   document.getElementById('ccReset').classList.toggle('hide',!(live&&C.cfgEdited));
   document.getElementById('ccNote').textContent = C.cfgEdited
     ? 'These numbers are set for this cycle and no longer follow the setup table.'
@@ -655,7 +669,8 @@ function saveCycleCfg(){
           loan:+document.getElementById('ccLoan').value||0,
           personal:+document.getElementById('ccPersonal').value||0,
           buffer:+document.getElementById('ccBuffer').value||0,
-          savings:(document.getElementById('ccSavings').value==='')?'':+document.getElementById('ccSavings').value||0 };
+          savings:(document.getElementById('ccSavings').value==='')?'':+document.getElementById('ccSavings').value||0,
+          savingsPct:(document.getElementById('ccSavingsPct').value==='')?'':(+document.getElementById('ccSavingsPct').value||0)/100 };
   C.cfgEdited=true; save(); refresh();
 }
 function resetCycleCfg(){
@@ -671,6 +686,7 @@ function renderSetup(){
   document.getElementById('cfgPersonal').value=DB.cfg.personal||0;
   document.getElementById('cfgBuffer').value=DB.cfg.buffer||0;
   document.getElementById('cfgSavings').value=(DB.cfg.savings===''||DB.cfg.savings==null)?'':DB.cfg.savings;
+  document.getElementById('cfgSavingsPct').value=(DB.cfg.savingsPct===''||DB.cfg.savingsPct==null)?'':Math.round(DB.cfg.savingsPct*100);
   var b=document.getElementById('tplBody'); b.innerHTML='';
   DB.tpl.forEach(function(t,i){
     var tr=document.createElement('tr');
@@ -694,6 +710,8 @@ function saveSetup(){
   DB.cfg.buffer=+document.getElementById('cfgBuffer').value||0;
   var sv=document.getElementById('cfgSavings').value;
   DB.cfg.savings=(sv==='')?'':+sv||0;
+  var svp=document.getElementById('cfgSavingsPct').value;
+  DB.cfg.savingsPct=(svp==='')?'':(+svp||0)/100;
   document.querySelectorAll('#tplBody [data-i]').forEach(function(el){
     var i=+el.dataset.i,k=el.dataset.k,v=el.value;
     DB.tpl[i][k]=(k==='d'||k==='v')?+v:v;
