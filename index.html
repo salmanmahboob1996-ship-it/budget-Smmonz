@@ -2,263 +2,380 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#f2f6f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0f0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <title>Budget</title>
 <style>
   :root{color-scheme:light;
-    --page:#f2f6f4;--surface:#ffffff;--tx:#0d1714;--tx2:#49584f;--muted:#84928a;
-    --grid:#e1e8e4;--bd:rgba(13,23,20,.08);--s1:#1f6fd6;--s2:#e85d2f;--s3:#0ea877;--s4:#d99a1b;
-    --good:#0a8f5e;--crit:#d64545;--chip:rgba(13,23,20,.06);--paid:rgba(13,23,20,.04);
-    --shadow:0 10px 30px rgba(13,23,20,.07);--glow:rgba(14,168,119,.10)}
+    --bg:#f4f4f5;--surface:#ffffff;--sunk:#ececee;--line:rgba(24,24,27,.08);
+    --tx:#18181b;--tx2:#52525b;--mut:#a1a1aa;
+    --acc:#05875f;--acc-soft:rgba(5,135,95,.10);
+    --warn:#b45309;--warn-soft:rgba(180,83,9,.10);
+    --bad:#be123c;--bad-soft:rgba(190,18,60,.09);
+    --shadow:0 18px 40px -22px rgba(24,24,27,.18);
+    --sans:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --ease:cubic-bezier(.16,1,.3,1)}
   @media(prefers-color-scheme:dark){:root{color-scheme:dark;
-    --page:#0a0f0d;--surface:#12181c;--tx:#eef4f1;--tx2:#a3b2aa;--muted:#69776f;
-    --grid:#20292c;--bd:rgba(255,255,255,.08);--s1:#4da3ff;--s2:#ff7a4d;--s3:#2dd4a0;--s4:#ffc24d;
-    --good:#3ddc97;--crit:#ff6b6b;--chip:rgba(255,255,255,.07);--paid:rgba(255,255,255,.05);
-    --shadow:0 12px 32px rgba(0,0,0,.35);--glow:rgba(45,212,160,.09)}}
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:radial-gradient(900px 480px at 50% -8%,var(--glow),transparent 70%),var(--page);
-    color:var(--tx);font-family:ui-rounded,'SF Pro Rounded',system-ui,-apple-system,'Segoe UI',sans-serif;
-    line-height:1.45;padding:24px 16px 80px}
-  .wrap{max-width:780px;margin:0 auto}
-  .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--s3);font-weight:800}
-  h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
-  .sub{color:var(--tx2);font-size:13px;margin-top:4px}
-  .card{background:var(--surface);border:1px solid var(--bd);border-radius:20px;padding:20px;margin-top:16px;box-shadow:var(--shadow)}
-  .card h2{font-size:15px;font-weight:800;letter-spacing:-.01em}
-  .card .note{font-size:12.5px;color:var(--tx2);margin:3px 0 12px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  @media(max-width:620px){.grid3{grid-template-columns:1fr}}
-  .tile{border:1px solid var(--bd);border-radius:16px;padding:13px 15px;background:var(--page)}
-  .tile .l{font-size:11.5px;color:var(--tx2);font-weight:600}
-  .tile .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:1px}
-  .tile .c{font-size:11px;color:var(--muted);margin-top:2px}
-  #tPaid .v{color:var(--good)}
-  #tFree .v{background:linear-gradient(90deg,var(--s3),var(--s1));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--s3)}
-  .pbar{height:10px;background:var(--chip);border-radius:999px;margin-top:14px;overflow:hidden}
-  .pbar>div{height:10px;background:linear-gradient(90deg,var(--s3),var(--s1));border-radius:999px;transition:width .25s}
-  .pcap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-weight:600}
-  .nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}
-  .nav button{padding:6px 13px;font-size:12.5px}
-  .nav .now{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
-  .unsaved{border:1px solid var(--s4);background:var(--chip);border-radius:14px;padding:10px 13px;font-size:12.5px;color:var(--tx2);margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .unsaved button{padding:6px 13px;font-size:12.5px}
-  .past{border:1px solid var(--s4);background:var(--chip);border-radius:14px;padding:10px 13px;font-size:12.5px;color:var(--tx2);margin-top:12px}
-  .acct{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media(max-width:700px){.acct{grid-template-columns:1fr 1fr}}
-  .abox{border:1px solid var(--bd);border-radius:16px;padding:13px 15px;background:var(--page)}
-  .abox .an{font-size:11.5px;color:var(--tx2);font-weight:700;letter-spacing:.02em}
-  .abox input{width:100%;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;border:none;background:transparent;color:var(--tx);padding:2px 0;outline:none;border-bottom:1px dashed var(--bd)}
-  .abox .ad{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
-  .abox.m{border-top:3px solid var(--s1)}.abox.w{border-top:3px solid var(--s3)}
-  .abox.mo{border-top:3px solid var(--s2)}.abox.o{border-top:3px solid var(--s4)}
-  .gh{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 6px;font-size:11px;
-    text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800;border-bottom:1px solid var(--grid)}
-  .gh .gt{font-size:12.5px;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums;color:var(--tx2);font-weight:700}
-  .it{display:grid;grid-template-columns:26px 1fr auto 78px 30px;gap:9px;align-items:center;padding:9px 2px;
-    font-size:13.5px;border-bottom:1px solid var(--grid);cursor:pointer;border-radius:10px}
-  @media(max-width:520px){
-    .it{grid-template-columns:22px 1fr 74px 30px;grid-template-areas:"st nm am ed" "st chip am ed";column-gap:7px;row-gap:1px}
-    .it .st{grid-area:st}.it .nm{grid-area:nm}.it .am{grid-area:am}.it .ed{grid-area:ed}
-    .it .chip{grid-area:chip;justify-self:start}
-  }
-  .it:hover{background:var(--paid)}
-  .it.p{background:var(--paid)} .it.p .nm,.it.p .am{text-decoration:line-through;color:var(--muted)}
-  .it .st{text-align:center;font-size:14px;color:var(--muted)} .it.p .st{color:var(--good);font-weight:800}
-  .it .nm small{display:block;font-size:11px;color:var(--muted)}
-  .it .am{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
-  .it .ed{color:var(--muted);font-size:15px;text-align:center;opacity:.55;padding:4px 0}
-  .it:hover .ed{opacity:1}
-  .chip{font-size:10.5px;font-weight:700;color:var(--tx2);background:var(--chip);border-radius:999px;padding:2px 9px;white-space:nowrap;justify-self:end}
-  .it.gold{border-left:3px solid var(--s3);padding-left:5px}
-  .edit{background:var(--paid);border:1px solid var(--bd);border-radius:14px;padding:11px 12px;margin:2px 0 8px}
-  .edit .er{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .edit .er+.er{margin-top:7px}
-  .edit label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px;font-weight:600}
-  .edit input,.edit select{font-size:13px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-  input[type=text],input[type=number],select{padding:9px 12px;font-size:13.5px;border:1px solid var(--bd);
-    border-radius:12px;background:var(--page);color:var(--tx);outline:none;font-family:inherit}
-  input:focus,select:focus{border-color:var(--s3)}
-  button{padding:9px 16px;font-size:13px;font-weight:700;border:1px solid var(--bd);border-radius:999px;
-    background:var(--surface);color:var(--tx);cursor:pointer;font-family:inherit}
-  button.pri{background:linear-gradient(135deg,var(--s3),var(--s1));color:#fff;border-color:transparent;box-shadow:0 4px 14px var(--glow)}
-  button.danger{color:var(--crit)}
-  button:hover{opacity:.85}
-  .check{border:1px dashed var(--bd);border-radius:14px;padding:10px 13px;font-size:12px;color:var(--tx2);
-    margin-top:12px;line-height:1.6;font-variant-numeric:tabular-nums}
-  .check b{font-size:12.5px}
-  .empty{padding:18px 2px 4px;font-size:13.5px;color:var(--tx2)}
-  .empty b{color:var(--tx);font-size:14.5px}
-  .empty>div{margin-top:4px}
-  .sn{font-size:11.5px;color:var(--muted);margin-top:10px}
-  .hide{display:none}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--grid);font-weight:800}
-  td{padding:6px 4px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
-  td input{width:100%;font-size:13px;padding:5px 8px}
-  td.n input{text-align:right;font-variant-numeric:tabular-nums}
-  tr.hrow{cursor:pointer} tr.hrow:hover td{background:var(--paid)}
-  .warn{color:var(--crit);font-weight:700}
-  /* salary stays masked until the eye button is tapped */
+    --bg:#0c0c0e;--surface:#151518;--sunk:#1c1c20;--line:rgba(255,255,255,.07);
+    --tx:#f4f4f5;--tx2:#a1a1aa;--mut:#6b6b74;
+    --acc:#3fbf8f;--acc-soft:rgba(63,191,143,.12);
+    --warn:#e9a24a;--warn-soft:rgba(233,162,74,.12);
+    --bad:#f0647a;--bad-soft:rgba(240,100,122,.12);
+    --shadow:0 18px 40px -22px rgba(0,0,0,.6)}}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--tx);font-family:var(--sans);line-height:1.45;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 64px);
+    min-height:100dvh;font-feature-settings:"ss01"}
+  .wrap{max-width:1040px;margin:0 auto}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  svg{display:block;flex:none}
+
+  /* ---------- layout: one column on phones, offset two columns on wide screens ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:22px}
+  @media(min-width:860px){.grid{grid-template-columns:1.15fr 1fr;gap:28px;align-items:start}
+    .col-r{margin-top:56px}}
+  .reveal{opacity:0;transform:translateY(8px);animation:up .6s var(--ease) forwards;animation-delay:calc(var(--i,0)*70ms)}
+  @keyframes up{to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1;transform:none}*{transition:none!important}}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .top .who{flex:1;min-width:0}
+  .eyebrow{font-size:12px;font-weight:600;color:var(--tx2);letter-spacing:.01em}
+  .title{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin-top:2px}
+  .ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--tx);
+    display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+  .ibtn:active{transform:scale(.94)}
+  .ibtn[disabled]{opacity:.35;pointer-events:none}
+  .pill{font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--tx);
+    border-radius:999px;padding:8px 12px;cursor:pointer}
+  .banner{font-size:13px;color:var(--tx2);background:var(--warn-soft);border-radius:14px;padding:11px 14px;margin:-8px 0 20px;line-height:1.5}
+  .banner b{color:var(--tx)}
+
+  /* ---------- hero: the one number ---------- */
+  .hero{padding:4px 2px 0}
+  .hero .lab{font-size:13px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc-soft);animation:breathe 2.6s ease-in-out infinite}
+  .dot.plan{background:var(--mut);animation:none}
+  .dot.bad{background:var(--bad)}
+  @keyframes breathe{0%,100%{box-shadow:0 0 0 0 var(--acc-soft)}50%{box-shadow:0 0 0 6px var(--acc-soft)}}
+  .big{font-family:var(--mono);font-weight:600;font-size:clamp(46px,13vw,68px);letter-spacing:-.055em;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums}
+  .big small{font-size:.34em;font-weight:500;letter-spacing:0;color:var(--mut);margin-left:6px}
+  .big.bad{color:var(--bad)}
+  .pace{font-size:14px;color:var(--tx2);margin-top:10px}
+  .pace b{color:var(--tx);font-weight:600}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:18px;background:var(--line);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .split>div{background:var(--surface);padding:12px 14px}
+  .split .k{font-size:12px;color:var(--tx2);font-weight:500}
+  .split .v{font-size:19px;font-weight:600;margin-top:2px}
+  .days{margin-top:16px}
+  .track{height:6px;background:var(--sunk);border-radius:999px;overflow:hidden}
+  .track>i{display:block;height:100%;background:var(--tx);border-radius:999px;transform-origin:left;transition:transform .8s var(--ease)}
+  .days .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:7px;font-weight:500}
+
+  /* ---------- section heads ---------- */
+  .sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px 10px}
+  .sh h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+  .sh span{font-size:12px;color:var(--mut)}
+
+  /* ---------- accounts ---------- */
+  .accts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acct{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 14px 12px;box-shadow:var(--shadow);
+    transition:border-color .25s}
+  .acct:focus-within{border-color:var(--tx2)}
+  .acct label{font-size:12px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:7px}
+  .acct label i{width:8px;height:8px;border-radius:3px;display:block}
+  .acct input{width:100%;border:0;outline:0;background:transparent;color:var(--tx);font-family:var(--mono);
+    font-size:24px;font-weight:600;letter-spacing:-.04em;padding:6px 0 4px;font-variant-numeric:tabular-nums}
+  .acct input::placeholder{color:var(--mut);font-weight:500}
+  .acct .should{font-size:12px;color:var(--tx2);border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+  .acct .should b{font-family:var(--mono);font-weight:600;color:var(--tx)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:7px;padding:2px 7px;margin-top:6px}
+  .tag.ok{color:var(--acc);background:var(--acc-soft)}
+  .tag.warn{color:var(--warn);background:var(--warn-soft)}
+  .tag.bad{color:var(--bad);background:var(--bad-soft)}
+  .tag.mut{color:var(--tx2);background:var(--sunk)}
+  .hint{font-size:12px;color:var(--mut);margin:9px 2px 0;line-height:1.5}
+
+  /* ---------- money flow ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 16px;font-size:14px}
+  .row+.row{border-top:1px solid var(--line)}
+  .row .l{color:var(--tx2)}
+  .row .l small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+  .row .r{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row.sub{background:var(--sunk)}
+  .row.sub .l{color:var(--tx);font-weight:600}
+  .row.sub .r{font-weight:600}
+  .row.res .l{color:var(--tx);font-weight:600}
+  .row.res.bad{background:var(--bad-soft)} .row.res.bad .r{color:var(--bad);font-weight:600}
+  .row.res.warn{background:var(--warn-soft)} .row.res.warn .r{color:var(--warn);font-weight:600}
+  .row.res.ok{background:var(--acc-soft)} .row.res.ok .r{color:var(--acc);font-weight:600}
+
+  /* ---------- bills ---------- */
+  .bill{display:grid;grid-template-columns:28px 1fr auto 34px;gap:10px;align-items:center;padding:11px 10px 11px 14px;cursor:pointer;
+    transition:background .2s,transform .2s var(--ease)}
+  .bill+.bill{border-top:1px solid var(--line)}
+  .bill:active{transform:scale(.99);background:var(--sunk)}
+  .bill .ck{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--mut);display:grid;place-items:center;color:transparent;transition:all .25s var(--ease)}
+  .bill.done .ck{background:var(--acc);border-color:var(--acc);color:var(--surface)}
+  .bill .nm{font-size:14px;font-weight:500;min-width:0}
+  .bill .nm small{display:block;font-size:11.5px;color:var(--mut);font-weight:400;margin-top:1px}
+  .bill.done .nm{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
+  .bill .am{font-family:var(--mono);font-size:14px;font-weight:500;text-align:right}
+  .bill.done .am{color:var(--mut)}
+  .bill .ed{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}
+  .bill .ed:active{background:var(--sunk)}
+  .grp{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 16px 6px;display:flex;justify-content:space-between}
+  .grp span:last-child{font-family:var(--mono);letter-spacing:0}
+  .empty{padding:26px 18px;text-align:left}
+  .empty b{display:block;font-size:15px}
+  .empty p{font-size:13px;color:var(--tx2);margin-top:4px}
+
+  details.fold{margin-top:10px}
+  details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    padding:13px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:14px;font-weight:600}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary .chev{transition:transform .3s var(--ease);color:var(--mut)}
+  details.fold[open]>summary{border-radius:16px 16px 0 0}
+  details.fold[open]>summary .chev{transform:rotate(90deg)}
+  details.fold>.body{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:14px 16px 16px}
+  details.fold summary small{font-weight:500;color:var(--mut);font-size:12px;margin-left:8px}
+
+  /* ---------- forms: label above input ---------- */
+  .f{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .f>span{font-size:12px;font-weight:600;color:var(--tx2)}
+  .f>em{font-size:11.5px;color:var(--mut);font-style:normal}
+  input[type=text],input[type=number],select{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg);color:var(--tx);outline:none;font-family:inherit}
+  input[type=number]{font-family:var(--mono)}
+  input:focus,select:focus{border-color:var(--tx2)}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fgrid .wide{grid-column:1/-1}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .btn{padding:11px 16px;font-size:14px;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--tx);
+    cursor:pointer;font-family:inherit;transition:transform .15s var(--ease)}
+  .btn:active{transform:translateY(1px) scale(.98)}
+  .btn.pri{background:var(--tx);color:var(--bg);border-color:transparent}
+  .btn.danger{color:var(--bad)}
+  .note{font-size:12.5px;color:var(--tx2);line-height:1.55;margin-bottom:12px}
+  .err{font-size:12px;color:var(--bad);margin-top:6px;min-height:0}
+
+  .add{padding:14px 16px 16px;border-top:1px solid var(--line);background:var(--sunk)}
+  .add .fgrid{grid-template-columns:1fr 110px}
+  .add .acctsel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg{padding:9px 0;text-align:center;font-size:13px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--tx2);cursor:pointer}
+  .seg.on{background:var(--tx);color:var(--bg);border-color:transparent}
+
+  .edit{padding:12px 16px 16px;background:var(--sunk);border-top:1px solid var(--line)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 4px;border-bottom:1px solid var(--line)}
+  td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  td.n{font-family:var(--mono);text-align:right}
+  tr.hrow{cursor:pointer}
+  .tpl{display:flex;flex-direction:column;gap:10px}
+  .tplrow{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg)}
+  .tplrow .wide{grid-column:1/-1}
+  .tplrow input,.tplrow select{font-size:15px;padding:9px 10px;background:var(--surface)}
+
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,20px);opacity:0;
+    background:var(--tx);color:var(--bg);font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;transition:all .35s var(--ease);
+    pointer-events:none;z-index:20;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .savebar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx2);background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:10px 12px 10px 14px;margin:-8px 0 20px}
+  .savebar span{flex:1}
+  .hide{display:none!important}
+  /* salary stays masked until Show salary is tapped */
   .hidepay #ccSalary,.hidepay #ccLoan,.hidepay #cfgSalary,.hidepay #cfgLoan{-webkit-text-security:disc}
-  .eye{padding:3px 10px;font-size:11.5px;margin-left:4px}
-  footer{font-size:11px;color:var(--muted);margin-top:22px;text-align:center;font-weight:600}
+  footer{font-size:11.5px;color:var(--mut);margin-top:28px;text-align:left}
 </style>
 </head>
 <body class="hidepay">
 <div class="wrap">
 
-  <div class="kicker">Personal budget</div>
-  <h1 id="cycleTitle">Cycle</h1>
-  <div class="sub" id="cycleSub"></div>
-  <div class="nav">
-    <button onclick="goCycle(-1)">◀ Previous</button>
-    <button onclick="goCycle(1)">Next ▶</button>
-    <button id="btnNow" class="hide" onclick="goNow()">Back to now</button>
-    <button onclick="hardRefresh()" title="Reload the app and pick up updates">↻ Refresh</button>
-    <span class="now" id="navNote"></span>
-  </div>
-  <div id="pastBar" class="past hide"></div>
-  <div id="saveBar" class="unsaved hide"></div>
-
-  <div id="stub" class="card hide">
-    <h2>No record for this cycle yet</h2>
-    <div class="note">Create it to fill in what you actually paid that month. It starts as a copy of your recurring list and can be edited freely without touching any other cycle.</div>
-    <button class="pri" onclick="createViewed()">Create this cycle</button>
-  </div>
-
-  <div id="main">
-  <div class="card">
-    <div class="grid3">
-      <div class="tile" id="tPaid"><div class="l">Paid so far</div><div class="v" id="vPaid">0</div><div class="c" id="cPaid"></div></div>
-      <div class="tile"><div class="l">Still to pay</div><div class="v" id="vLeft">0</div><div class="c">commitments remaining</div></div>
-      <div class="tile" id="tFree"><div class="l">Free this cycle</div><div class="v" id="vFree">0</div><div class="c" id="cFree"></div></div>
+  <header class="top reveal" style="--i:0">
+    <button class="ibtn" id="btnPrev" onclick="goCycle(-1)" aria-label="Previous cycle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="who">
+      <div class="eyebrow" id="cycleSub">&nbsp;</div>
+      <div class="title" id="cycleTitle">Budget</div>
     </div>
-    <div class="pbar"><div id="pfill" style="width:0%"></div></div>
-    <div class="pcap"><span id="pct">0%</span><span id="today"></span></div>
-  </div>
+    <button class="pill hide" id="btnNow" onclick="goNow()">Today</button>
+    <button class="ibtn" id="btnNext" onclick="goCycle(1)" aria-label="Next cycle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="ibtn" onclick="hardRefresh()" aria-label="Reload app"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
+  </header>
 
-  <div class="card">
-    <h2>Accounts</h2>
-    <div class="note">Each box shows what you <b>should</b> have. Type your real balance and it tells you if you are over or short.</div>
-    <div class="acct">
-      <div class="abox m"><div class="an">Main</div><input type="number" id="bMain" placeholder="0"><div class="ad" id="adMain">Personal + buffer</div></div>
-      <div class="abox w"><div class="an">Weekly</div><input type="number" id="bWeek" placeholder="0"><div class="ad" id="adWeek">Groceries</div></div>
-      <div class="abox mo"><div class="an">Monthly</div><input type="number" id="bMonth" placeholder="0"><div class="ad" id="adMonth">Bills</div></div>
-      <div class="abox o"><div class="an">Moved out</div><input type="number" id="bOut" placeholder="0"><div class="ad" id="adOut">Transferred on payday</div></div>
+  <div id="pastBar" class="banner hide"></div>
+  <div id="saveBar" class="savebar hide"></div>
+
+  <section id="stub" class="panel empty hide">
+    <b>No record for this cycle yet</b>
+    <p>Create it to log what you paid that month. It starts as a copy of your regular payments and never touches other cycles.</p>
+    <div class="acts"><button class="btn pri" onclick="createViewed()">Create this cycle</button></div>
+  </section>
+
+  <div id="main" class="grid">
+    <div class="col-l">
+
+      <!-- the one number -->
+      <section class="hero reveal" style="--i:1">
+        <div class="lab"><span class="dot" id="heroDot"></span><span id="heroLab">Left to spend</span></div>
+        <div class="big" id="heroNum">0</div>
+        <div class="pace" id="heroPace"></div>
+        <div class="split">
+          <div><div class="k">Free money</div><div class="v num" id="heroFree">0</div></div>
+          <div><div class="k">Groceries left</div><div class="v num" id="heroGroc">0</div></div>
+        </div>
+        <div class="days">
+          <div class="track"><i id="dayBar" style="transform:scaleX(0)"></i></div>
+          <div class="cap"><span id="dayTxt"></span><span id="dayEnd"></span></div>
+        </div>
+      </section>
+
+      <!-- accounts -->
+      <section class="reveal" style="--i:2;margin-top:28px">
+        <div class="sh"><h2>Your accounts</h2><span>type what the bank shows</span></div>
+        <div class="accts">
+          <div class="acct"><label for="bMain"><i style="background:#3b82f6"></i>Main</label>
+            <input type="number" inputmode="decimal" id="bMain" placeholder="—">
+            <div class="should" id="sMain"></div></div>
+          <div class="acct"><label for="bWeek"><i style="background:var(--acc)"></i>Weekly</label>
+            <input type="number" inputmode="decimal" id="bWeek" placeholder="—">
+            <div class="should" id="sWeek"></div></div>
+          <div class="acct"><label for="bMonth"><i style="background:#e0704a"></i>Monthly</label>
+            <input type="number" inputmode="decimal" id="bMonth" placeholder="—">
+            <div class="should" id="sMonth"></div></div>
+          <div class="acct"><label for="bOut"><i style="background:#d4a017"></i>Saved (moved out)</label>
+            <input type="number" inputmode="decimal" id="bOut" placeholder="—">
+            <div class="should" id="sOut"></div></div>
+        </div>
+        <div class="hint" id="acctHint"></div>
+      </section>
     </div>
-    <div class="check" id="moneyCheck"></div>
-    <div class="sn" id="acctNote"></div>
-  </div>
 
-  <div class="card">
-    <h2>Payments</h2>
-    <div class="note">Tap a line to mark it paid. Tap ✎ to change or delete it in this cycle only. Lines auto-tick on their due date.</div>
-    <div id="list"></div>
-    <div class="row" id="addRow">
-      <input type="text" id="exName" placeholder="Extra expense (e.g. speeding fine)" style="flex:1;min-width:180px">
-      <input type="number" id="exAmt" placeholder="Amount" style="width:110px">
-      <select id="exAcct"><option value="main">Main</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
-      <button class="pri" onclick="addExtra()">Add</button>
+    <div class="col-r">
+      <!-- where the salary went -->
+      <section class="reveal" style="--i:3">
+        <div class="sh"><h2>Where your salary went</h2><button class="pill" id="btnPay" onclick="togglePay()">Show salary</button></div>
+        <div class="panel" id="flow"></div>
+      </section>
+
+      <!-- bills -->
+      <section class="reveal" style="--i:4;margin-top:26px">
+        <div class="sh"><h2>Bills &amp; payments</h2><span id="billNote"></span></div>
+        <div class="panel">
+          <div id="due"></div>
+          <div class="add">
+            <div class="fgrid">
+              <label class="f"><span>Extra expense</span><input type="text" id="exName" placeholder="e.g. speeding fine"></label>
+              <label class="f"><span>Amount</span><input type="number" inputmode="decimal" id="exAmt" placeholder="0"></label>
+              <div class="acctsel" id="exAcct">
+                <button class="seg on" data-a="main" type="button">Main</button>
+                <button class="seg" data-a="weekly" type="button">Weekly</button>
+                <button class="seg" data-a="monthly" type="button">Monthly</button>
+              </div>
+            </div>
+            <div class="err" id="exErr"></div>
+            <div class="acts" style="margin-top:10px"><button class="btn pri" onclick="addExtra()">Log expense</button></div>
+          </div>
+        </div>
+        <details class="fold" id="paidFold">
+          <summary><span>Already paid<small id="paidSum"></small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></summary>
+          <div class="body" style="padding:0" id="paid"></div>
+        </details>
+      </section>
+
+      <!-- settings -->
+      <section class="reveal" style="--i:5;margin-top:26px">
+        <div class="sh"><h2>Settings</h2></div>
+
+        <details class="fold">
+          <summary><span>This cycle's salary &amp; savings</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></summary>
+          <div class="body">
+            <div class="note">Only this cycle. Older cycles keep their own numbers.</div>
+            <div class="fgrid">
+              <label class="f"><span>Salary</span><input type="number" inputmode="decimal" id="ccSalary"></label>
+              <label class="f"><span>Loan (auto-deducted)</span><input type="number" inputmode="decimal" id="ccLoan"></label>
+              <label class="f"><span>Savings target</span><input type="number" inputmode="decimal" id="ccSavings" placeholder="none"><em>fixed amount</em></label>
+              <label class="f"><span>or % of salary</span><input type="number" inputmode="decimal" id="ccSavingsPct" placeholder="none"><em>wins if both set</em></label>
+              <label class="f"><span>Personal</span><input type="number" inputmode="decimal" id="ccPersonal"></label>
+              <label class="f"><span>Buffer</span><input type="number" inputmode="decimal" id="ccBuffer"></label>
+            </div>
+            <div class="acts"><button class="btn pri" onclick="saveCycleCfg()">Save</button><button class="btn hide" id="ccReset" onclick="resetCycleCfg()">Follow setup again</button></div>
+            <div class="hint" id="ccNote"></div>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary><span>Regular payments &amp; defaults</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></summary>
+          <div class="body" id="setup">
+            <div class="note">Applies to the current cycle onwards. Finished cycles keep what they had.</div>
+            <div class="fgrid">
+              <label class="f"><span>Salary</span><input type="number" inputmode="decimal" id="cfgSalary"></label>
+              <label class="f"><span>Loan (auto-deducted)</span><input type="number" inputmode="decimal" id="cfgLoan"></label>
+              <label class="f"><span>Savings target</span><input type="number" inputmode="decimal" id="cfgSavings" placeholder="none"></label>
+              <label class="f"><span>or % of salary</span><input type="number" inputmode="decimal" id="cfgSavingsPct" placeholder="none"></label>
+              <label class="f"><span>Personal</span><input type="number" inputmode="decimal" id="cfgPersonal"></label>
+              <label class="f"><span>Buffer</span><input type="number" inputmode="decimal" id="cfgBuffer"></label>
+              <label class="f"><span>Cycle starts on day</span><input type="number" inputmode="numeric" id="cfgDay"></label>
+            </div>
+            <div class="sh" style="margin-top:18px"><h2>Payments</h2><span>"Ends" = last cycle, YYYY-MM</span></div>
+            <div class="tpl" id="tplBody"></div>
+            <div class="acts"><button class="btn" onclick="addLine()">Add payment</button><button class="btn pri" onclick="saveSetup()">Save</button></div>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary><span>History &amp; backup</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></summary>
+          <div class="body" id="hist">
+            <div id="histBody"></div>
+            <div class="note" style="margin-top:16px">On iPhone, "Save to my file" opens the share sheet: choose <b>Save to Files</b>. Any file name works; every save is time-stamped inside.</div>
+            <div class="acts">
+              <button class="btn pri" onclick="saveToFile()">Save to my file</button>
+              <label class="btn" style="display:inline-block">Load from my file<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
+              <button class="btn" onclick="exportData(true)">Dated copy</button>
+              <button class="btn danger" onclick="resetAll()">Reset all</button>
+            </div>
+            <div class="hint" id="saveState"></div>
+            <div class="hint">Nothing is sent anywhere. The file is the only copy that survives clearing Safari data or changing phone.</div>
+          </div>
+        </details>
+      </section>
     </div>
   </div>
 
-  <div class="card">
-    <h2>This cycle's salary <button style="float:right" onclick="toggle('cycfg')">show / hide</button></h2>
-    <div id="cycfg" class="hide">
-      <div class="note">Saved with this cycle. Change it here if a month was different — older cycles keep their own numbers.</div>
-      <div class="row">
-        <label style="font-size:13px">Salary <input type="number" id="ccSalary" style="width:110px"></label>
-        <label style="font-size:13px">Big credit (auto) <input type="number" id="ccLoan" style="width:110px"></label>
-        <label style="font-size:13px">Personal <input type="number" id="ccPersonal" style="width:90px"></label>
-        <label style="font-size:13px">Buffer <input type="number" id="ccBuffer" style="width:90px"></label>
-        <label style="font-size:13px">Move out (savings) <input type="number" id="ccSavings" placeholder="auto" style="width:90px"></label>
-        <label style="font-size:13px">or % of working salary <input type="number" id="ccSavingsPct" placeholder="auto" style="width:70px"></label>
-        <button class="pri" onclick="saveCycleCfg()">Save</button>
-        <button id="ccReset" class="hide" onclick="resetCycleCfg()">Follow setup again</button>
-      </div>
-      <div class="sn" id="ccNote"></div>
-    </div>
-  </div>
-  </div>
-
-  <div class="card">
-    <h2>Setup <button style="float:right" onclick="toggle('setup')">show / hide</button></h2>
-    <div id="setup" class="hide">
-      <div class="note">Salary and the auto-deducted big credit. Everything else is the recurring list. Changes here apply to the current cycle onwards — finished cycles keep what they had.</div>
-      <div class="row">
-        <label style="font-size:13px">Salary <input type="number" id="cfgSalary" style="width:110px"></label>
-        <label style="font-size:13px">Big credit (auto) <input type="number" id="cfgLoan" style="width:110px"></label>
-        <label style="font-size:13px">Cycle starts day <input type="number" id="cfgDay" style="width:70px"></label>
-        <label style="font-size:13px">Personal <input type="number" id="cfgPersonal" style="width:90px"></label>
-        <label style="font-size:13px">Buffer <input type="number" id="cfgBuffer" style="width:90px"></label>
-        <label style="font-size:13px">Move out (savings) <input type="number" id="cfgSavings" placeholder="auto" style="width:90px"></label>
-        <label style="font-size:13px">or % of working salary <input type="number" id="cfgSavingsPct" placeholder="auto" style="width:70px"></label>
-      </div>
-      <table id="tplTable"><thead><tr><th>Name</th><th>Group</th><th>Day</th><th style="text-align:right">Amount</th><th>Acct</th><th>Ends</th><th></th></tr></thead><tbody id="tplBody"></tbody></table>
-      <div class="row">
-        <button onclick="addLine()">+ Add recurring line</button>
-        <button class="pri" onclick="saveSetup()">Save setup</button>
-      </div>
-      <div class="sn">"Ends" = last cycle this line is charged, format YYYY-MM. Leave blank for forever.</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>History &amp; backup <button style="float:right" onclick="toggle('hist')">show / hide</button></h2>
-    <div id="hist" class="hide">
-      <div id="histBody"></div>
-      <h2 style="margin-top:18px">Your JSON file</h2>
-      <div class="note">On iPhone this opens the share sheet — choose <b>Save to Files</b>. iPhone never overwrites: if <b>budget.json</b> is already in the folder it saves the new one as "budget 2". Either delete the old file first, or don't worry about names — every save is time-stamped inside, the app reads any name, and loading tells you when that copy was saved.</div>
-      <div class="row">
-        <button class="pri" onclick="saveToFile()">Save to my file</button>
-        <label style="padding:8px 14px;font-size:13px;font-weight:600;border:1px solid var(--bd);border-radius:8px;background:var(--page);color:var(--tx);cursor:pointer">
-          Load from my file<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)">
-        </label>
-        <button onclick="exportData(true)">Dated copy</button>
-        <button class="danger" onclick="resetAll()">Reset all</button>
-      </div>
-      <div class="sn" id="saveState"></div>
-      <div class="sn">Nothing is ever sent anywhere — the app has no server and makes no network calls. The file is the only copy that survives clearing Safari data or changing phone.</div>
-    </div>
-  </div>
-
-  <footer>Opens offline · saves in this browser only · new cycle starts automatically each month</footer>
+  <footer>Works offline. Saved in this browser. A new cycle starts by itself each month.</footer>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 var KEY='budget_v1';
 var MKEY='budget_v1_meta';
-var OLDKEYS=['salman_budget_v1','salman_budget_v1_meta'];   /* data saved before the rename */
+var OLDKEYS=['salman_budget_v1','salman_budget_v1_meta'];
 
-/* ---------- nothing ships with the app ----------
-   No names, no dates, no amounts. A new user builds their own list in Setup;
-   an existing one gets everything back from their JSON file. */
-var DEFAULT={
-  cfg:{salary:0, loan:0, startDay:28, personal:0, buffer:0},
-  tpl:[],
-  cycles:{}
-};
+var DEFAULT={ cfg:{salary:0, loan:0, startDay:28, personal:0, buffer:0}, tpl:[], cycles:{} };
 
 var STORE_OK=true;
 var DB=null;
 adopt(load());
 
-/* make raw data the live DB, rolling back if it cannot be migrated */
 function adopt(raw){
-  var prev=DB;
-  DB=raw;
+  var prev=DB; DB=raw;
   try{ migrate(DB); }catch(e){ DB=prev; throw e; }
   return DB;
 }
-
-function read(key,fallback){
+function read(key){
   try{ var r=localStorage.getItem(key); if(r) return JSON.parse(r); }catch(e){}
   return null;
 }
@@ -266,7 +383,6 @@ function load(){ return read(KEY) || read(OLDKEYS[0]) || JSON.parse(JSON.stringi
 function loadMeta(){ return read(MKEY) || read(OLDKEYS[1]) || {rev:0,savedRev:0,savedAt:''}; }
 var META=loadMeta(), LAST='';
 
-/* only a real change to the data counts as a change — redraws must not nag */
 function save(){
   var txt;
   try{ txt=JSON.stringify(DB); }catch(e){ return; }
@@ -284,14 +400,12 @@ function stamp(){
   return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())+' '+pad(t.getHours())+':'+pad(t.getMinutes());
 }
 
-/* ---------- migration: give lines stable ids, snapshot each cycle ---------- */
+/* ---------- migration (unchanged: keeps every saved file readable) ---------- */
 function migrate(db){
   if(!db.cfg) db.cfg=JSON.parse(JSON.stringify(DEFAULT.cfg));
   if(!db.tpl) db.tpl=[];
   if(!db.cycles) db.cycles={};
   db.seq=+db.seq||0;
-
-  /* every template row gets an id that survives reordering and deletion */
   var used={};
   db.tpl.forEach(function(t){ if(t.id) used[t.id]=1; });
   db.tpl.forEach(function(t){
@@ -299,7 +413,6 @@ function migrate(db){
     var id; do{ id='t'+(++db.seq); }while(used[id]);
     used[id]=1; t.id=id;
   });
-
   Object.keys(db.cycles).forEach(function(key){
     var C=db.cycles[key];
     if(!C.paid) C.paid={};
@@ -307,7 +420,6 @@ function migrate(db){
     if(!C.gone) C.gone={};
     if(!C.cfg) C.cfg=cfgCopy(db.cfg);
     if(C.lines) return;
-    /* old format: lines were derived on the fly, paid keys were t<index> / e<index> */
     C.lines=[];
     db.tpl.forEach(function(t,i){
       if(t.end && key>t.end) return;
@@ -324,14 +436,13 @@ function cfgCopy(c){ return {salary:+c.salary||0, loan:+c.loan||0, personal:+c.p
   savings:(c.savings===''||c.savings==null)?'':+c.savings||0,
   savingsPct:(c.savingsPct===''||c.savingsPct==null)?'':+c.savingsPct||0}; }
 
-/* a % of working salary (if set) always wins over a fixed amount — that is the "auto-scaling" mode */
 function savingsTarget(cfg,working){
   if(cfg.savingsPct!==''&&cfg.savingsPct!=null) return {target:Math.round(working*(+cfg.savingsPct)), mode:'pct'};
   if(cfg.savings!==''&&cfg.savings!=null) return {target:+cfg.savings, mode:'fixed'};
   return {target:null, mode:'auto'};
 }
 
-/* ---------- cycle maths ---------- */
+/* ---------- dates ---------- */
 function pad(n){ return String(n).padStart(2,'0'); }
 function todayISO(){ var t=new Date(); return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()); }
 function dayOf(iso){ return +String(iso).split('-')[2]||1; }
@@ -339,7 +450,7 @@ function daysIn(y,m){ return new Date(y,m,0).getDate(); }
 function cycleOf(dateStr){
   var p=dateStr.split('-').map(Number), y=p[0], m=p[1], d=p[2], s=DB.cfg.startDay;
   if(d < s){ m--; if(m<1){ m=12; y--; } }
-  return y+'-'+pad(m);           /* key = the month the cycle STARTS in */
+  return y+'-'+pad(m);
 }
 function cycleDates(key){
   var p=key.split('-').map(Number), y=p[0], m=p[1], s=DB.cfg.startDay;
@@ -353,17 +464,12 @@ function shiftKey(key,step){
 }
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function human(iso){ var p=iso.split('-').map(Number); return p[2]+' '+MON[p[1]-1]; }
-
-/* a line's real date inside a cycle: day >= startDay → first month, else next month */
 function dateIn(day,key,startDay){
   var s=startDay===undefined?DB.cfg.startDay:startDay, c=cycleDates(key);
   var y=day>=s?c.y:c.ey, m=day>=s?c.m:c.em;
   return y+'-'+pad(m)+'-'+pad(Math.min(Math.max(1,day),daysIn(y,m)));
 }
-function lineActive(line,key){
-  if(!line.end) return true;
-  return key <= line.end;         /* string compare works on YYYY-MM */
-}
+function lineActive(line,key){ return !line.end || key <= line.end; }
 
 function newCycle(key){
   var C={ cfg:cfgCopy(DB.cfg), lines:[], paid:{}, gone:{}, bal:{main:'',weekly:'',monthly:'',out:''} };
@@ -375,8 +481,6 @@ function newCycle(key){
   return C;
 }
 function ensureCycle(key){ return DB.cycles[key] || newCycle(key); }
-
-/* the live cycle tracks the setup table; edited lines and past cycles are left alone */
 function syncCurrent(key){
   var C=DB.cycles[key], seen={};
   C.lines.forEach(function(l){ if(l.src==='t'&&l.tid) seen[l.tid]=l; });
@@ -395,162 +499,269 @@ function syncCurrent(key){
 }
 function removeLine(C,id){
   for(var i=0;i<C.lines.length;i++){ if(C.lines[i].id===id){ C.lines.splice(i,1); break; } }
-  delete C.paid[id];              /* paid flags follow the line, never the position */
+  delete C.paid[id];
+}
+
+/* ================================================================
+   THE MONEY MATHS — one place, plain rules
+   W  = salary − loan                         (what actually lands)
+   S  = what you typed in "Saved"; if empty, the savings target
+   G  = groceries budget (Weekly-account lines). It stays in the Weekly
+        account until you spend it, so ticking a week never counts it as spent.
+   P  = bills ticked as paid (everything except groceries)
+   U  = bills not ticked yet, per account
+   Free money (plan)  = W − all payments − S
+   Main should hold   = free money + unpaid Main bills
+   Monthly should hold= unpaid Monthly bills
+   Should be in your 3 accounts = W − P − S
+   Left to spend      = Main + Weekly + Monthly − bills still to pay
+   The shortfall splits into: groceries spent, free money spent from Main
+   without logging it, and anything missing from Monthly.
+   ================================================================ */
+function has(C,k){ return C.bal[k]!=='' && C.bal[k]!=null; }
+function calc(C){
+  var today=todayISO();
+  var W=C.cfg.salary-C.cfg.loan, total=0, P=0, nPaid=0, G=0, Gfut=0, U={main:0,monthly:0};
+  C.lines.forEach(function(l){
+    var v=+l.v; total+=v;
+    if(l.a==='weekly'){ G+=v; if(l.date>today) Gfut+=v; return; }
+    if(PAID[l.id]){ P+=v; nPaid++; } else U[l.a]=(U[l.a]||0)+v;
+  });
+  var st=savingsTarget(C.cfg,W);
+  var personal=+(C.cfg.personal||0), buffer=+(C.cfg.buffer||0);
+  var T=(st.mode==='auto') ? Math.max(0,W-total-(personal+buffer)) : st.target;
+  var savedTyped=has(C,'out');
+  var S=savedTyped ? +C.bal.out : T;
+  var free=W-total-S;
+  var should={main:Math.max(0,free+U.main), weekly:Gfut, monthly:U.monthly};
+  var typed=has(C,'main')&&has(C,'weekly')&&has(C,'monthly');
+  var B=(+C.bal.main||0)+(+C.bal.weekly||0)+(+C.bal.monthly||0);
+  var r={W:W,total:total,P:P,nPaid:nPaid,G:G,Gfut:Gfut,U:U,T:T,S:S,st:st,savedTyped:savedTyped,
+         free:free,should:should,typed:typed,B:B};
+  r.expected=W-P-S;
+  if(typed){
+    r.left=B-U.main-U.monthly;
+    r.groc=+C.bal.weekly;
+    r.freeNow=r.left-r.groc;
+    r.gap=B-r.expected;
+    r.grocSpent=G-(+C.bal.weekly);
+    r.freeSpent=(free+U.main)-(+C.bal.main);
+    r.monthDiff=(+C.bal.monthly)-U.monthly;
+  }else{
+    r.groc=Gfut;
+    r.freeNow=free;
+    r.left=Math.max(0,free)+Gfut;
+    r.gap=null;
+  }
+  return r;
 }
 
 /* ---------- render ---------- */
-var CUR, VIEW, EDIT=null, PAID={}, SHOWPAY=false;
+var CUR, VIEW, EDIT=null, PAID={}, EXA='main', SHOWPAY=false;
+var ICON={
+  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pen:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/></svg>'
+};
+
 function render(){
   var today=todayISO();
   CUR=cycleOf(today);
   ensureCycle(CUR);
-  var NEXT=shiftKey(CUR,1);            /* salary can land a day or two early */
-  if(!VIEW) VIEW = DB.cycles[NEXT] ? NEXT : CUR;   /* a cycle created early is where the action is */
+  var NEXT=shiftKey(CUR,1);
+  if(!VIEW) VIEW = DB.cycles[NEXT] ? NEXT : CUR;
   if(VIEW>NEXT) VIEW=CUR;
   if(VIEW===CUR) syncCurrent(CUR);
 
   var cd=cycleDates(VIEW), C=DB.cycles[VIEW], live=(VIEW===CUR), future=(VIEW>CUR);
-  document.getElementById('cycleTitle').textContent=MON[cd.em-1]+' '+cd.ey+' cycle';
-  document.getElementById('btnNow').classList.toggle('hide',live);
-  document.getElementById('navNote').textContent='Today '+human(today);
-  document.getElementById('stub').classList.toggle('hide',!!C);
-  document.getElementById('main').classList.toggle('hide',!C);
+  el('cycleTitle').textContent=MON[cd.em-1]+' '+cd.ey;
+  el('cycleSub').textContent=human(cd.start)+' – '+human(cd.end);
+  el('btnNow').classList.toggle('hide',VIEW===CUR || (future && VIEW===NEXT && !DB.cycles[CUR]));
+  el('btnNext').disabled=(VIEW>=NEXT);
+  el('stub').classList.toggle('hide',!!C);
+  el('main').classList.toggle('hide',!C);
 
-  var bar=document.getElementById('pastBar');
+  var bar=el('pastBar');
   bar.classList.toggle('hide',live);
   if(!live) bar.innerHTML=future
-    ? 'This cycle starts '+human(cd.start)+'. Salary landed early? Tick your payday moves now — everything else ticks itself from its due date.'
-    : 'Viewing a finished cycle. Anything you change here — amounts, ticks, salary — stays in this cycle only.';
+    ? '<b>Next cycle</b> starts '+human(cd.start)+'. Salary in early? Fill it in here.'
+    : '<b>Finished cycle.</b> Changes here stay in this cycle only.';
+  if(!C){ renderHistory(); return; }
 
-  if(!C){
-    document.getElementById('cycleSub').textContent=human(cd.start)+' → '+human(cd.end);
-    renderHistory(); return;
-  }
-
-  document.getElementById('cycleSub').innerHTML=human(cd.start)+' → '+human(cd.end)+
-    ' · working salary <b>'+pay(C.cfg.salary-C.cfg.loan)+'</b>'+
-    (SHOWPAY?' (salary '+fmt(C.cfg.salary)+' − big credit '+fmt(C.cfg.loan)+', auto-deducted)':'')+
-    ' <button class="eye" onclick="togglePay()">'+(SHOWPAY?'Hide salary':'Show salary')+'</button>';
-  document.getElementById('today').textContent=live?('Today '+human(today)):(MON[cd.em-1]+' '+cd.ey);
-
-  var lines=C.lines.slice().sort(function(x,y){ return x.date<y.date?-1:(x.date>y.date?1:0); });
   PAID={};
-  lines.forEach(function(l){
+  C.lines.forEach(function(l){
     var st=C.paid[l.id];
-    PAID[l.id] = (st===undefined) ? (today>=l.date) : !!st;
+    PAID[l.id]=(st===undefined) ? (today>=l.date) : !!st;
   });
 
-  /* money gone from Main beyond the logged extras is spending too — surface it as its own line */
-  if(C.bal.main!=='' && C.bal.main!=null){
-    var dueMain=0, loggedX=0, sumAll=0;
-    lines.forEach(function(l){
-      sumAll+=+l.v;
-      if(l.a!=='main') return;
-      if(!PAID[l.id]) dueMain+=+l.v;
-      else if(l.src==='x') loggedX+=+l.v;
-    });
-    var stv=savingsTarget(C.cfg, C.cfg.salary-C.cfg.loan);
-    var fixedOut=(stv.mode!=='auto');
-    var mainBase = fixedOut
-      ? (C.cfg.salary-C.cfg.loan) - sumAll - stv.target + dueMain   /* main holds the leftover */
-      : (+(C.cfg.personal||0))+(+(C.cfg.buffer||0))+dueMain;
-    if(mainBase<0) mainBase=0;
-    var unlogged=Math.round(mainBase-(+C.bal.main)-(fixedOut?0:loggedX));
-    if(unlogged>=1){
-      lines.push({id:'__unlogged', n:'Unlogged spending', g:'Extras', v:unlogged, a:'main', date:today, src:'v', virtual:true});
-      PAID['__unlogged']=true;
-    }
-  }
-
-  var total=0,paid=0,cnt=0;
-  lines.forEach(function(l){
-    total+=+l.v;
-    if(PAID[l.id]){ paid+=+l.v; cnt++; }
-  });
-
-  document.getElementById('vPaid').textContent=fmt(paid);
-  document.getElementById('cPaid').textContent=cnt+' of '+lines.length+' lines';
-  document.getElementById('vLeft').textContent=fmt(total-paid);
-  document.getElementById('vFree').textContent=fmt((C.cfg.salary-C.cfg.loan)-total);
-  document.getElementById('cFree').textContent='working salary − commitments';
-  /* the bar tracks the days of the cycle, not the payments */
-  var MS=86400000, ds=new Date(cd.start), de=new Date(cd.end);
+  /* cycle days */
+  var MS=86400000, ds=new Date(cd.start+'T00:00:00'), de=new Date(cd.end+'T00:00:00');
   var totalD=Math.round((de-ds)/MS)+1;
-  var dayN=live?Math.min(totalD,Math.max(1,Math.round((new Date(today)-ds)/MS)+1)):(future?0:totalD);
-  document.getElementById('pfill').style.width=(dayN/totalD*100)+'%';
-  document.getElementById('pct').textContent=live?('Day '+dayN+' of '+totalD):(future?('starts '+human(cd.start)):(totalD+' days · finished'));
+  var dayN=live?Math.min(totalD,Math.max(1,Math.round((new Date(today+'T00:00:00')-ds)/MS)+1)):(future?0:totalD);
+  DAYS={total:totalD, n:dayN, left:live?(totalD-dayN+1):(future?totalD:0)};
+  el('dayBar').style.transform='scaleX('+(dayN/totalD)+')';
+  el('dayTxt').textContent=live?('Day '+dayN+' of '+totalD):(future?('Starts '+human(cd.start)):'Finished');
+  el('dayEnd').textContent=live?(DAYS.left+' days left'):(future?(totalD+' days'):'');
 
-  /* grouped list */
-  var host=document.getElementById('list'); host.innerHTML='';
-  if(!lines.length) host.innerHTML='<div class="empty"><b>Nothing here yet.</b><div>Either build your list of regular payments, or bring back a JSON file you saved earlier.</div>'+
-    '<div class="row"><button class="pri" onclick="openSetup()">Set up my payments</button>'+
-    '<button onclick="openHistory()">Restore from a file</button></div></div>';
-  var groups={}; lines.forEach(function(l){ (groups[l.g]=groups[l.g]||[]).push(l); });
-  var order=['Debt','Home','Connectivity','Subscriptions','Car','Personal','Weekly account','Extras'];
-  Object.keys(groups).forEach(function(g){ if(order.indexOf(g)<0) order.push(g); });
-  order.forEach(function(g){
-    var arr=groups[g]; if(!arr) return;
-    var sum=arr.reduce(function(a,b){return a+ +b.v},0);
-    var gh=document.createElement('div'); gh.className='gh';
-    gh.innerHTML='<span>'+esc(g)+'</span><span class="gt">'+fmt(sum)+'</span>'; host.appendChild(gh);
-    arr.forEach(function(l){ host.appendChild(lineRow(C,l)); if(EDIT===l.id) host.appendChild(editRow(C,l)); });
-  });
-
-  /* accounts */
+  /* balances */
   var map={main:'bMain',weekly:'bWeek',monthly:'bMonth',out:'bOut'};
   Object.keys(map).forEach(function(k){
-    var el=document.getElementById(map[k]);
-    el.value=C.bal[k]||'';
-    el.oninput=function(){ C.bal[k]=el.value; save(); acctNote(lines,C); };
+    var inp=el(map[k]);
+    if(document.activeElement!==inp) inp.value=(C.bal[k]==null?'':C.bal[k]);
+    inp.oninput=function(){ C.bal[k]=inp.value; save(); numbers(C); };
   });
-  acctNote(lines,C);
+
+  renderBills(C);
+  numbers(C);
   renderCycleCfg(C,live);
   renderHistory();
 }
+var DAYS={total:30,n:1,left:30};
 
-function lineRow(C,l){
-  var isPaid=!!PAID[l.id];
-  if(l.virtual){
-    var v=document.createElement('div');
-    v.className='it p'; v.style.cursor='default';
-    v.innerHTML='<span class="st">✓</span>'+
-      '<span class="nm">'+esc(l.n)+'<small>worked out from the Main balance</small></span>'+
-      '<span class="chip">auto</span>'+
-      '<span class="am">'+fmt(l.v)+'</span>'+
-      '<span class="ed"></span>';
-    return v;
+function numbers(C){
+  var r=calc(C);
+
+  /* hero */
+  var neg=r.left<0;
+  el('heroLab').textContent=r.typed ? (neg?'Over budget by':'Left to spend') : 'Left to spend (plan)';
+  el('heroDot').className='dot'+(r.typed?(neg?' bad':''):' plan');
+  el('heroNum').className='big'+(neg?' bad':'');
+  el('heroNum').innerHTML=fmt(Math.abs(r.left))+'<small>SAR</small>';
+  var pace='';
+  if(!r.typed) pace='Type your Main, Weekly and Monthly balances below to see the real number.';
+  else if(neg) pace='Bills still due are more than what is in your accounts.';
+  else if(DAYS.left>0) pace='About <b class="num">'+fmt(r.left/DAYS.left)+'</b> a day for the next '+DAYS.left+' days.';
+  else pace='Cycle finished.';
+  el('heroPace').innerHTML=pace;
+  el('heroFree').textContent=fmt(r.freeNow);
+  el('heroFree').style.color=r.freeNow<0?'var(--bad)':'';
+  el('heroGroc').textContent=fmt(r.groc);
+
+  /* account cards */
+  card('sMain', r.should.main, C.bal.main, 'main');
+  card('sMonth', r.should.monthly, C.bal.monthly, 'monthly');
+  var wh='Weeks not started <b>'+fmt(r.Gfut)+'</b>';
+  if(has(C,'weekly')){
+    var wb=+C.bal.weekly;
+    if(wb+0.5<r.Gfut) wh+='<br>'+tag('warn',fmt(r.Gfut-wb)+' over groceries plan');
+    else if(DAYS.left>0) wh+='<br>'+tag('ok','≈ '+fmt(wb/DAYS.left)+' a day');
+    else wh+='<br>'+tag('ok','On track');
+  }else wh+='<br>'+tag('mut','Not typed yet');
+  el('sWeek').innerHTML=wh;
+  var outLbl=r.st.mode==='pct' ? Math.round(C.cfg.savingsPct*100)+'% of salary' : (r.st.mode==='fixed'?'target':'suggested');
+  var oh='Target <b>'+fmt(r.T)+'</b> <span style="color:var(--mut)">'+(r.st.mode==='pct'?'· '+outLbl:'')+'</span>';
+  if(r.savedTyped){
+    var d=Math.round(+C.bal.out-r.T);
+    oh+='<br>'+(Math.abs(d)<1?tag('ok','On target'):(d>0?tag('ok','+'+fmt(d)+' extra saved'):tag('warn',fmt(-d)+' below target')));
+  }else oh+='<br>'+tag('mut','Not typed yet');
+  el('sOut').innerHTML=oh;
+
+  var hint='';
+  if(r.savedTyped && Math.round(r.S)!==Math.round(r.T))
+    hint='Main uses what you actually saved ('+fmt(r.S)+'), not the target ('+fmt(r.T)+').';
+  el('acctHint').textContent=hint;
+
+  /* where the salary went */
+  var f='';
+  f+=row('Salary', pay(C.cfg.salary));
+  f+=row('Loan', '− '+pay(C.cfg.loan), 'taken automatically');
+  f+=row('You received', pay(r.W), '', 'sub');
+  f+=row('Bills paid', '− '+fmt(r.P), r.nPaid+' ticked, groceries not included');
+  f+=row('Saved', '− '+fmt(r.S), r.savedTyped?'what you moved out':'target, nothing typed yet');
+  f+=row('Should be in Main + Weekly + Monthly', fmt(r.expected),
+         'bills to pay '+fmt(r.U.main+r.U.monthly)+' · groceries '+fmt(r.G)+' · free '+fmt(r.free), 'sub');
+  if(r.typed){
+    f+=row('Actually in them', fmt(r.B));
+    var any=false;
+    if(Math.round(r.grocSpent)>=1){ any=true; f+=row('Spent on groceries', fmt(r.grocSpent), 'from Weekly, as planned', 'res'); }
+    if(Math.round(r.freeSpent)>=1){ any=true; f+=row('Spent from Main', fmt(r.freeSpent), 'free money, not logged as an expense', 'res warn'); }
+    if(Math.round(r.monthDiff)<=-1){ any=true; f+=row('Missing from Monthly', fmt(-r.monthDiff), 'bills money that left early', 'res bad'); }
+    var extra=Math.round(r.gap+Math.max(0,r.grocSpent)+Math.max(0,r.freeSpent)-Math.min(0,r.monthDiff));
+    if(extra>=1){ any=true; f+=row('More than expected', '+'+fmt(extra), 'refund, gift or untyped income', 'res ok'); }
+    if(!any) f+=row('Everything accounted for', '0', '', 'res ok');
+  }else{
+    f+=row('Actually in them', '—', 'type your balances');
   }
+  el('flow').innerHTML=f;
+}
+
+function card(id,target,actual,k){
+  var h='Should be <b>'+fmt(target)+'</b>';
+  if(actual!==''&&actual!=null){
+    var d=Math.round(+actual-target);
+    if(Math.abs(d)<1) h+='<br>'+tag('ok','On track');
+    else if(d>0) h+='<br>'+tag('ok','+'+fmt(d)+' extra');
+    else if(k==='main') h+='<br>'+tag('warn',fmt(-d)+' spent');
+    else if(k==='weekly') h+='<br>'+tag('warn',fmt(-d)+' over');
+    else h+='<br>'+tag('bad',fmt(-d)+' short for bills');
+  }else h+='<br>'+tag('mut','Not typed yet');
+  el(id).innerHTML=h;
+}
+function tag(c,t){ return '<span class="tag '+c+'">'+t+'</span>'; }
+function row(l,r,small,cls){
+  return '<div class="row'+(cls?' '+cls:'')+'"><span class="l">'+esc(l)+(small?'<small>'+esc(small)+'</small>':'')+'</span><span class="r">'+r+'</span></div>';
+}
+function countPaid(C){ var n=0; C.lines.forEach(function(l){ if(PAID[l.id]) n++; }); return n; }
+
+/* ---------- bills list ---------- */
+var ORDER=['Debt','Home','Connectivity','Subscriptions','Car','Personal','Weekly account','Extras'];
+function renderBills(C){
+  var lines=C.lines.slice().sort(function(x,y){ return x.date<y.date?-1:(x.date>y.date?1:0); });
+  var due=lines.filter(function(l){ return !PAID[l.id]; }), done=lines.filter(function(l){ return PAID[l.id]; });
+  var dueSum=due.reduce(function(a,l){return a+ +l.v},0), doneSum=done.reduce(function(a,l){return a+ +l.v},0);
+  el('billNote').textContent=due.length?(fmt(dueSum)+' still to pay'):'';
+  el('paidSum').textContent=done.length?(done.length+' · '+fmt(doneSum)):'';
+
+  var host=el('due'); host.innerHTML='';
+  if(!lines.length){
+    host.innerHTML='<div class="empty"><b>No payments yet</b><p>Add your regular payments in Settings, or load a saved file.</p>'+
+      '<div class="acts"><button class="btn pri" onclick="openFold(\'setup\')">Add payments</button><button class="btn" onclick="openFold(\'hist\')">Load a file</button></div></div>';
+  }else if(!due.length){
+    host.innerHTML='<div class="empty"><b>All paid</b><p>Nothing left to pay this cycle.</p></div>';
+  }else groupInto(host,C,due);
+  var ph=el('paid'); ph.innerHTML='';
+  if(done.length) groupInto(ph,C,done);
+  else ph.innerHTML='<div class="empty"><p>Nothing ticked yet.</p></div>';
+}
+function groupInto(host,C,arr){
+  var groups={}; arr.forEach(function(l){ (groups[l.g]=groups[l.g]||[]).push(l); });
+  var order=ORDER.slice(); Object.keys(groups).forEach(function(g){ if(order.indexOf(g)<0) order.push(g); });
+  order.forEach(function(g){
+    var a=groups[g]; if(!a) return;
+    var gh=document.createElement('div'); gh.className='grp';
+    gh.innerHTML='<span>'+esc(g)+'</span><span>'+fmt(a.reduce(function(s,l){return s+ +l.v},0))+'</span>';
+    host.appendChild(gh);
+    a.forEach(function(l){ host.appendChild(billRow(C,l)); if(EDIT===l.id) host.appendChild(editRow(C,l)); });
+  });
+}
+var ACCT={main:'Main',weekly:'Weekly',monthly:'Monthly'};
+function billRow(C,l){
+  var done=!!PAID[l.id];
   var r=document.createElement('div');
-  r.className='it'+(isPaid?' p':'')+(l.a==='weekly'?' gold':'');
-  r.innerHTML='<span class="st">'+(isPaid?'✓':'○')+'</span>'+
-    '<span class="nm">'+esc(l.n)+'<small>'+esc(l.a)+' account</small></span>'+
-    '<span class="chip">'+(isPaid?'paid':human(l.date))+'</span>'+
+  r.className='bill'+(done?' done':'');
+  r.innerHTML='<span class="ck">'+ICON.check+'</span>'+
+    '<span class="nm">'+esc(l.n)+'<small>'+(ACCT[l.a]||esc(l.a))+' · '+human(l.date)+'</small></span>'+
     '<span class="am">'+fmt(l.v)+'</span>'+
-    '<span class="ed" title="Edit this line">✎</span>';
+    '<span class="ed" role="button" aria-label="Edit">'+ICON.pen+'</span>';
   r.onclick=function(ev){
-    if(ev.target.className==='ed'){ EDIT=(EDIT===l.id?null:l.id); render(); return; }
-    C.paid[l.id]=!isPaid; save(); render();
+    if(ev.target.closest('.ed')){ EDIT=(EDIT===l.id?null:l.id); render(); return; }
+    C.paid[l.id]=!done; save(); render();
+    toast(done?'Marked unpaid':'Paid: '+l.n);
   };
   return r;
 }
-
 function editRow(C,l){
   var d=document.createElement('div');
   d.className='edit';
-  d.innerHTML='<div class="er">'+
-      '<label style="flex:1;min-width:150px">Name<input type="text" id="edN" value="'+esc(l.n)+'"></label>'+
-      '<label>Amount<input type="number" id="edV" value="'+(+l.v)+'" style="width:100px"></label>'+
-      '<label>Day<input type="number" id="edD" value="'+(+l.d)+'" style="width:64px"></label>'+
-    '</div><div class="er">'+
-      '<label>Group<input type="text" id="edG" value="'+esc(l.g)+'" style="width:130px"></label>'+
-      '<label>Account<select id="edA">'+
-        '<option value="main"'+(l.a==='main'?' selected':'')+'>main</option>'+
-        '<option value="weekly"'+(l.a==='weekly'?' selected':'')+'>weekly</option>'+
-        '<option value="monthly"'+(l.a==='monthly'?' selected':'')+'>monthly</option></select></label>'+
-      '<button class="pri" id="edOk" style="align-self:end">Done</button>'+
-      '<button class="danger" id="edDel" style="align-self:end">Delete from this cycle</button>'+
-    '</div>'+
-    '<div class="sn">Changes stay in this cycle. '+(l.src==='t'?'This line stops following the setup table once you change it.':'One-off expense.')+'</div>';
+  d.innerHTML='<div class="fgrid">'+
+      '<label class="f wide"><span>Name</span><input type="text" id="edN" value="'+esc(l.n)+'"></label>'+
+      '<label class="f"><span>Amount</span><input type="number" inputmode="decimal" id="edV" value="'+(+l.v)+'"></label>'+
+      '<label class="f"><span>Day</span><input type="number" inputmode="numeric" id="edD" value="'+(+l.d)+'"></label>'+
+      '<label class="f"><span>Group</span><input type="text" id="edG" value="'+esc(l.g)+'"></label>'+
+      '<label class="f"><span>Account</span><select id="edA">'+
+        ['main','weekly','monthly'].map(function(a){ return '<option value="'+a+'"'+(l.a===a?' selected':'')+'>'+ACCT[a]+'</option>'; }).join('')+
+      '</select></label></div>'+
+    '<div class="hint">Changes stay in this cycle.'+(l.src==='t'?' This line stops following your regular list once changed.':'')+'</div>'+
+    '<div class="acts"><button class="btn pri" id="edOk">Done</button><button class="btn danger" id="edDel">Remove from this cycle</button></div>';
   d.onclick=function(ev){ ev.stopPropagation(); };
   var get=function(id){ return d.querySelector('#'+id); };
   var apply=function(){
@@ -564,88 +775,32 @@ function editRow(C,l){
   get('edOk').onclick=function(){ apply(); EDIT=null; render(); };
   get('edDel').onclick=function(){
     if(!confirm('Remove "'+l.n+'" from this cycle?')) return;
-    if(l.src==='t'&&l.tid) C.gone[l.tid]=1;    /* do not let the setup table put it back */
+    if(l.src==='t'&&l.tid) C.gone[l.tid]=1;
     removeLine(C,l.id); EDIT=null; save(); render();
   };
   return d;
 }
 
-function acctNote(lines,C){
-  var due={main:0,weekly:0,monthly:0}, total=0, logged=0, unlogged=0;
-  lines.forEach(function(l){
-    total+=+l.v;
-    if(l.virtual){ unlogged+=+l.v; return; }
-    if(!PAID[l.id]){ due[l.a]=(due[l.a]||0)+ +l.v; }
-    else if(l.src==='x'&&l.a==='main'){ logged+=+l.v; }
-  });
-  var personal=+(C.cfg.personal||0), buffer=+(C.cfg.buffer||0);
-  var working=C.cfg.salary-C.cfg.loan;
-  var stv=savingsTarget(C.cfg, working);
-  var outFixed=(stv.mode!=='auto');
-  var outTarget=outFixed ? stv.target : working-total-(personal+buffer);
-  if(outTarget<0) outTarget=0;
-  /* with a fixed or % savings target, Main simply holds whatever is left over */
-  var mainTarget=outFixed ? working-(total-unlogged)-outTarget+due.main : personal+buffer+due.main;
-  if(mainTarget<0) mainTarget=0;
-  var weeklyTarget=due.weekly, monthlyTarget=due.monthly;
-
-  set('adMain', mainTarget, C.bal.main,
-      outFixed ? 'Whatever is left after commitments + savings'
-               : 'Personal '+fmt(personal)+' + buffer '+fmt(buffer)+(due.main?' + '+fmt(due.main)+' due':''), true);
-  set('adWeek', weeklyTarget, C.bal.weekly, 'Groceries left to spend');
-  set('adMonth',monthlyTarget,C.bal.monthly,'Bills left to pay');
-  set('adOut',  outTarget,    C.bal.out,    stv.mode==='pct' ? Math.round(C.cfg.savingsPct*100)+'% of working salary'
-                                            : (stv.mode==='fixed' ? 'Fixed savings target' : 'Should be transferred out'));
-
-  function set(id,target,actual,label,spendAcct){
-    var el=document.getElementById(id); if(!el) return;
-    var h='Should have <b>'+fmt(target)+'</b><br><span style="opacity:.75">'+label+'</span>';
-    if(actual!=='' && actual!==undefined && actual!==null){
-      var diff=Math.round(+actual-target);
-      if(Math.abs(diff)<1) h+='<br><span style="color:var(--good)">on target</span>';
-      else if(diff>0) h+='<br><span style="color:var(--good)">+'+fmt(diff)+'</span>';
-      else if(spendAcct) h+='<br><span style="color:var(--s4)">'+fmt(-diff)+' spent</span>';
-      else h+='<br><span style="color:var(--crit)">'+fmt(-diff)+' short</span>';
-    }
-    el.innerHTML=h;
-  }
-  document.getElementById('acctNote').innerHTML='Targets update as you tick payments and type balances.';
-
-  /* live check: the strict accounts must reconcile; Main is explained as spending */
-  var hardHold=weeklyTarget+monthlyTarget+outTarget;
-  var typed=0, anyTyped=false;
-  ['weekly','monthly','out'].forEach(function(k){
-    var v=C.bal[k]; if(v!==''&&v!=null){ anyTyped=true; typed+=+v; }
-  });
-  var h='Check: weekly + monthly + moved out should hold <b>'+fmt(hardHold)+'</b> together.';
-  if(anyTyped){
-    var diff=Math.round(typed-hardHold);
-    h+=' You typed <b>'+fmt(typed)+'</b> → ';
-    if(Math.abs(diff)<1) h+='<b style="color:var(--good)">all money accounted for</b>';
-    else if(diff>0) h+='<b style="color:var(--good)">+'+fmt(diff)+' more than needed</b>';
-    else h+='<b style="color:var(--crit)">'+fmt(-diff)+' missing</b> — money left these accounts outside the plan';
-  }else{
-    h+=' Type the balances above to compare.';
-  }
-  var spentM=Math.round(logged+unlogged);
-  if(C.bal.main!==''&&C.bal.main!=null && spentM>0)
-    h+='<br>Main: <b>'+fmt(spentM)+'</b> spent so far — '+fmt(logged)+' logged + '+fmt(unlogged)+' unlogged.';
-  document.getElementById('moneyCheck').innerHTML=h;
-}
-
+/* ---------- extra expense ---------- */
+el('exAcct').addEventListener('click',function(ev){
+  var b=ev.target.closest('.seg'); if(!b) return;
+  EXA=b.dataset.a;
+  this.querySelectorAll('.seg').forEach(function(s){ s.classList.toggle('on',s===b); });
+});
 function addExtra(){
-  var n=document.getElementById('exName').value.trim(), v=+document.getElementById('exAmt').value, a=document.getElementById('exAcct').value;
-  if(!n||!v) return;
+  var n=el('exName').value.trim(), v=+el('exAmt').value;
+  if(!n||!v){ el('exErr').textContent=!n?'Give it a name.':'Enter an amount.'; return; }
+  el('exErr').textContent='';
   var C=DB.cycles[VIEW]; if(!C) return;
   var cd=cycleDates(VIEW), date=(VIEW===CUR)?todayISO():cd.start;
   var id='L'+(++DB.seq);
-  C.lines.push({id:id, n:n, g:'Extras', d:dayOf(date), v:v, a:a, date:date, src:'x', edited:true});
+  C.lines.push({id:id, n:n, g:'Extras', d:dayOf(date), v:v, a:EXA, date:date, src:'x', edited:true});
   C.paid[id]=true;
-  document.getElementById('exName').value=''; document.getElementById('exAmt').value='';
-  save(); render();
+  el('exName').value=''; el('exAmt').value='';
+  save(); render(); toast('Logged '+fmt(v)+' from '+ACCT[EXA]);
 }
 
-/* ---------- cycle navigation ---------- */
+/* ---------- navigation ---------- */
 function goCycle(step){
   var next=shiftKey(VIEW,step);
   if(next>shiftKey(CUR,1)) return;
@@ -655,106 +810,97 @@ function goNow(){ VIEW=CUR; EDIT=null; refresh(); scrollTo(0,0); }
 function openCycle(key){ VIEW=key; EDIT=null; refresh(); scrollTo(0,0); }
 function createViewed(){ newCycle(VIEW); refresh(); }
 
-/* ---------- this cycle's salary ---------- */
+/* ---------- this cycle's numbers ---------- */
+function v(x){ return (x===''||x==null)?'':x; }
 function renderCycleCfg(C,live){
-  document.getElementById('ccSalary').value=C.cfg.salary;
-  document.getElementById('ccLoan').value=C.cfg.loan;
-  document.getElementById('ccPersonal').value=C.cfg.personal;
-  document.getElementById('ccBuffer').value=C.cfg.buffer;
-  document.getElementById('ccSavings').value=(C.cfg.savings===''||C.cfg.savings==null)?'':C.cfg.savings;
-  document.getElementById('ccSavingsPct').value=(C.cfg.savingsPct===''||C.cfg.savingsPct==null)?'':Math.round(C.cfg.savingsPct*100);
-  document.getElementById('ccReset').classList.toggle('hide',!(live&&C.cfgEdited));
-  document.getElementById('ccNote').textContent = C.cfgEdited
-    ? 'These numbers are set for this cycle and no longer follow the setup table.'
-    : (live?'Following the setup table.':'Saved as they were when this cycle ran.');
+  el('ccSalary').value=C.cfg.salary;
+  el('ccLoan').value=C.cfg.loan;
+  el('ccPersonal').value=C.cfg.personal;
+  el('ccBuffer').value=C.cfg.buffer;
+  el('ccSavings').value=v(C.cfg.savings);
+  el('ccSavingsPct').value=(v(C.cfg.savingsPct)==='')?'':Math.round(C.cfg.savingsPct*100);
+  el('ccReset').classList.toggle('hide',!(live&&C.cfgEdited));
+  el('ccNote').textContent = C.cfgEdited
+    ? 'Set for this cycle only. Not following your defaults.'
+    : (live?'Following your defaults.':'Saved as they were when this cycle ran.');
 }
+function numOrBlank(id,div){ var s=el(id).value; return s===''?'':(+s||0)/(div||1); }
 function saveCycleCfg(){
   var C=DB.cycles[VIEW]; if(!C) return;
-  C.cfg={ salary:+document.getElementById('ccSalary').value||0,
-          loan:+document.getElementById('ccLoan').value||0,
-          personal:+document.getElementById('ccPersonal').value||0,
-          buffer:+document.getElementById('ccBuffer').value||0,
-          savings:(document.getElementById('ccSavings').value==='')?'':+document.getElementById('ccSavings').value||0,
-          savingsPct:(document.getElementById('ccSavingsPct').value==='')?'':(+document.getElementById('ccSavingsPct').value||0)/100 };
-  C.cfgEdited=true; save(); refresh();
+  C.cfg={ salary:+el('ccSalary').value||0, loan:+el('ccLoan').value||0,
+          personal:+el('ccPersonal').value||0, buffer:+el('ccBuffer').value||0,
+          savings:numOrBlank('ccSavings'), savingsPct:numOrBlank('ccSavingsPct',100) };
+  C.cfgEdited=true; save(); refresh(); toast('Saved for this cycle');
 }
 function resetCycleCfg(){
   var C=DB.cycles[VIEW]; if(!C) return;
   delete C.cfgEdited; C.cfg=cfgCopy(DB.cfg); save(); refresh();
 }
 
-/* ---------- setup ---------- */
+/* ---------- defaults & regular payments ---------- */
 function renderSetup(){
-  document.getElementById('cfgSalary').value=DB.cfg.salary;
-  document.getElementById('cfgLoan').value=DB.cfg.loan;
-  document.getElementById('cfgDay').value=DB.cfg.startDay;
-  document.getElementById('cfgPersonal').value=DB.cfg.personal||0;
-  document.getElementById('cfgBuffer').value=DB.cfg.buffer||0;
-  document.getElementById('cfgSavings').value=(DB.cfg.savings===''||DB.cfg.savings==null)?'':DB.cfg.savings;
-  document.getElementById('cfgSavingsPct').value=(DB.cfg.savingsPct===''||DB.cfg.savingsPct==null)?'':Math.round(DB.cfg.savingsPct*100);
-  var b=document.getElementById('tplBody'); b.innerHTML='';
+  el('cfgSalary').value=DB.cfg.salary;
+  el('cfgLoan').value=DB.cfg.loan;
+  el('cfgDay').value=DB.cfg.startDay;
+  el('cfgPersonal').value=DB.cfg.personal||0;
+  el('cfgBuffer').value=DB.cfg.buffer||0;
+  el('cfgSavings').value=v(DB.cfg.savings);
+  el('cfgSavingsPct').value=(v(DB.cfg.savingsPct)==='')?'':Math.round(DB.cfg.savingsPct*100);
+  var b=el('tplBody'); b.innerHTML='';
   DB.tpl.forEach(function(t,i){
-    var tr=document.createElement('tr');
-    tr.innerHTML='<td><input value="'+esc(t.n)+'" data-i="'+i+'" data-k="n"></td>'+
-      '<td><input value="'+esc(t.g)+'" data-i="'+i+'" data-k="g" style="width:105px"></td>'+
-      '<td><input type="number" value="'+t.d+'" data-i="'+i+'" data-k="d" style="width:52px"></td>'+
-      '<td class="n"><input type="number" value="'+t.v+'" data-i="'+i+'" data-k="v" style="width:80px"></td>'+
-      '<td><select data-i="'+i+'" data-k="a"><option'+(t.a==='main'?' selected':'')+'>main</option><option'+(t.a==='weekly'?' selected':'')+'>weekly</option><option'+(t.a==='monthly'?' selected':'')+'>monthly</option></select></td>'+
-      '<td><input value="'+esc(t.end||'')+'" data-i="'+i+'" data-k="end" placeholder="YYYY-MM" style="width:82px"></td>'+
-      '<td><button class="danger" onclick="delLine('+i+')">✕</button></td>';
-    b.appendChild(tr);
+    var d=document.createElement('div'); d.className='tplrow';
+    d.innerHTML='<label class="f wide"><span>Name</span><input type="text" value="'+esc(t.n)+'" data-i="'+i+'" data-k="n"></label>'+
+      '<label class="f"><span>Amount</span><input type="number" inputmode="decimal" value="'+t.v+'" data-i="'+i+'" data-k="v"></label>'+
+      '<label class="f"><span>Day</span><input type="number" inputmode="numeric" value="'+t.d+'" data-i="'+i+'" data-k="d"></label>'+
+      '<label class="f"><span>Group</span><input type="text" value="'+esc(t.g)+'" data-i="'+i+'" data-k="g"></label>'+
+      '<label class="f"><span>Account</span><select data-i="'+i+'" data-k="a">'+
+        ['main','weekly','monthly'].map(function(a){ return '<option value="'+a+'"'+(t.a===a?' selected':'')+'>'+a+'</option>'; }).join('')+'</select></label>'+
+      '<label class="f"><span>Ends</span><input type="text" value="'+esc(t.end||'')+'" data-i="'+i+'" data-k="end" placeholder="YYYY-MM"></label>'+
+      '<div class="f" style="justify-content:end"><button class="btn danger" type="button" onclick="delLine('+i+')">Remove</button></div>';
+    b.appendChild(d);
   });
 }
-function addLine(){ DB.tpl.push({id:'t'+(++DB.seq), n:'New line', g:'Other', d:1, v:0, a:'monthly', end:''}); save(); renderSetup(); }
+function addLine(){ DB.tpl.push({id:'t'+(++DB.seq), n:'New payment', g:'Other', d:1, v:0, a:'monthly', end:''}); save(); renderSetup(); }
 function delLine(i){ DB.tpl.splice(i,1); save(); refresh(); }
 function saveSetup(){
-  DB.cfg.salary=+document.getElementById('cfgSalary').value||0;
-  DB.cfg.loan=+document.getElementById('cfgLoan').value||0;
-  DB.cfg.startDay=Math.min(28,Math.max(1,+document.getElementById('cfgDay').value||28));
-  DB.cfg.personal=+document.getElementById('cfgPersonal').value||0;
-  DB.cfg.buffer=+document.getElementById('cfgBuffer').value||0;
-  var sv=document.getElementById('cfgSavings').value;
-  DB.cfg.savings=(sv==='')?'':+sv||0;
-  var svp=document.getElementById('cfgSavingsPct').value;
-  DB.cfg.savingsPct=(svp==='')?'':(+svp||0)/100;
-  document.querySelectorAll('#tplBody [data-i]').forEach(function(el){
-    var i=+el.dataset.i,k=el.dataset.k,v=el.value;
-    DB.tpl[i][k]=(k==='d'||k==='v')?+v:v;
+  DB.cfg.salary=+el('cfgSalary').value||0;
+  DB.cfg.loan=+el('cfgLoan').value||0;
+  DB.cfg.startDay=Math.min(28,Math.max(1,+el('cfgDay').value||28));
+  DB.cfg.personal=+el('cfgPersonal').value||0;
+  DB.cfg.buffer=+el('cfgBuffer').value||0;
+  DB.cfg.savings=numOrBlank('cfgSavings');
+  DB.cfg.savingsPct=numOrBlank('cfgSavingsPct',100);
+  document.querySelectorAll('#tplBody [data-i]').forEach(function(x){
+    var i=+x.dataset.i,k=x.dataset.k,val=x.value;
+    DB.tpl[i][k]=(k==='d'||k==='v')?+val:val;
   });
-  save(); refresh();
+  save(); refresh(); toast('Defaults saved');
 }
 
 /* ---------- history ---------- */
 function renderHistory(){
   var keys=Object.keys(DB.cycles).sort().reverse();
-  var h='<table><thead><tr><th>Cycle</th><th style="text-align:right">Committed</th><th style="text-align:right">Extras</th><th style="text-align:right">Free</th></tr></thead><tbody>';
+  var h='<table><thead><tr><th>Cycle</th><th style="text-align:right">Payments</th><th style="text-align:right">Extras</th><th style="text-align:right">Free</th></tr></thead><tbody>';
   keys.forEach(function(k){
     var C=DB.cycles[k], cd=cycleDates(k), tot=0, ex=0;
     C.lines.forEach(function(l){ if(l.src==='x') ex+=+l.v; else tot+=+l.v; });
-    var tag=(k===CUR?' <b>(now)</b>':'')+(k===VIEW&&k!==CUR?' <b>(open)</b>':'');
-    h+='<tr class="hrow" onclick="openCycle(\''+k+'\')"><td>'+MON[cd.em-1]+' '+cd.ey+tag+'</td>'+
-       '<td style="text-align:right">'+fmt(tot)+'</td><td style="text-align:right">'+fmt(ex)+'</td>'+
-       '<td style="text-align:right">'+fmt((C.cfg.salary-C.cfg.loan)-tot-ex)+'</td></tr>';
+    var tag=(k===CUR?' · now':'')+(k===VIEW&&k!==CUR?' · open':'');
+    h+='<tr class="hrow" onclick="openCycle(\''+k+'\')"><td>'+MON[cd.em-1]+' '+cd.ey+'<span style="color:var(--mut)">'+tag+'</span></td>'+
+       '<td class="n">'+fmt(tot)+'</td><td class="n">'+fmt(ex)+'</td><td class="n">'+fmt((C.cfg.salary-C.cfg.loan)-tot-ex)+'</td></tr>';
   });
-  document.getElementById('histBody').innerHTML=h+'</tbody></table>'+
-    '<div class="sn">Tap a cycle to open and edit it. Each row uses the salary and lines saved with that cycle.</div>';
+  el('histBody').innerHTML=h+'</tbody></table>';
 }
 
-/* ---------- the JSON file ---------- */
+/* ---------- JSON file (unchanged format) ---------- */
 function fileName(dated){ return dated ? 'budget-'+todayISO()+'.json' : 'budget.json'; }
 function json(){ DB.saved=stamp(); save(); return JSON.stringify(DB,null,2); }
-
-/* iPhone Safari cannot write to disk on its own, so hand the file to the
-   share sheet ("Save to Files"); every other browser just downloads it. */
 function saveToFile(){
   var name=fileName(false), text=json();
   if(navigator.canShare && window.File){
     var f=new File([text],name,{type:'application/json'});
     if(navigator.canShare({files:[f]})){
-      navigator.share({files:[f]}).then(function(){
-        markSaved(); refresh();
-      })['catch'](function(err){
-        if(err && err.name==='AbortError') return;    /* user backed out — not saved */
+      navigator.share({files:[f]}).then(function(){ markSaved(); refresh(); })['catch'](function(err){
+        if(err && err.name==='AbortError') return;
         download(text,name); markSaved(); refresh();
       });
       return;
@@ -776,17 +922,16 @@ function importData(inp){
     var raw;
     try{ raw=JSON.parse(r.result); }catch(e){ alert('That file could not be read.'); return; }
     if(!raw || !raw.tpl || !raw.cycles){ alert('That does not look like a budget file.'); return; }
-    if(pending() && !confirm('Replace what is in this browser with the file? '+pending()+' change(s) made here since the last save will be lost.')) return;
+    if(pending() && !confirm('Replace what is in this browser with the file? '+pending()+' change(s) since your last save will be lost.')) return;
     try{ adopt(raw); }catch(e){ alert('That file could not be read.'); return; }
     VIEW=null; EDIT=null;
-    save(); META.savedRev=META.rev; save();   /* just loaded it, so it matches */
+    save(); META.savedRev=META.rev; save();
     refresh(); alert('Loaded. This copy was saved '+(DB.saved||'before save-stamps existed')+'.');
   };
   r.onerror=function(){ alert('That file could not be read.'); };
   r.readAsText(f);
-  inp.value='';                                /* let the same file be picked again */
+  inp.value='';
 }
-/* an empty app has nothing worth nagging about */
 function hasData(){
   if(DB.tpl.length) return true;
   return Object.keys(DB.cycles).some(function(k){
@@ -795,55 +940,50 @@ function hasData(){
   });
 }
 function renderSaveState(){
-  var n=pending(), st=document.getElementById('saveState'), bar=document.getElementById('saveBar');
+  var n=pending(), st=el('saveState'), bar=el('saveBar');
   if(!st||!bar) return;
   st.textContent = META.savedAt
-    ? (n ? n+' change'+(n===1?'':'s')+' since you saved to your file · last saved '+META.savedAt
-         : 'Your file is up to date · saved '+META.savedAt)
+    ? (n ? n+' change'+(n===1?'':'s')+' since your last file save ('+META.savedAt+')' : 'File up to date · saved '+META.savedAt)
     : 'Not saved to a file yet.';
   var nag = hasData() && (n>=12 || (n>0 && !META.savedAt));
   bar.classList.toggle('hide',!nag);
-  if(nag) bar.innerHTML='<span style="flex:1;min-width:150px">'+n+' change'+(n===1?'':'s')+
-    ' live only in this browser.</span><button class="pri" onclick="saveToFile()">Save to my file</button>';
+  if(nag) bar.innerHTML='<span>'+n+' change'+(n===1?'':'s')+' only in this browser.</span><button class="btn pri" style="padding:8px 12px;font-size:13px" onclick="saveToFile()">Save to file</button>';
 }
 
-/* home-screen apps have no address bar — reload with a cache-buster so updates arrive too */
+/* ---------- helpers ---------- */
+function el(id){ return document.getElementById(id); }
 function hardRefresh(){ location.replace(location.pathname+'?r='+Date.now()); }
-function toggle(id){ document.getElementById(id).classList.toggle('hide'); }
-function reveal(id){
-  var el=document.getElementById(id);
-  el.classList.remove('hide');
-  el.scrollIntoView({block:'start'});
-}
-function openSetup(){ reveal('setup'); if(!DB.tpl.length){ addLine(); } }
-function openHistory(){ reveal('hist'); }
+function openFold(id){ var d=el(id).closest('details'); d.open=true; d.scrollIntoView({block:'start',behavior:'smooth'}); if(id==='setup'&&!DB.tpl.length) addLine(); }
 function resetAll(){
   if(!confirm('Erase everything and start fresh? Your saved JSON file is not touched.')) return;
   try{ [KEY,MKEY].concat(OLDKEYS).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   location.reload();
 }
-/* never remembered: every time the app opens, the salary starts hidden */
+/* never remembered: the salary starts hidden every time the app opens */
 function pay(n){ return SHOWPAY?fmt(n):'••••••'; }
 function togglePay(){
   SHOWPAY=!SHOWPAY;
   document.body.classList.toggle('hidepay',!SHOWPAY);
-  render();                                    /* not refresh(): keeps unsaved Setup edits */
+  el('btnPay').textContent=SHOWPAY?'Hide salary':'Show salary';
+  if(DB.cycles[VIEW]) numbers(DB.cycles[VIEW]);
 }
 function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+var TT;
+function toast(t){ var x=el('toast'); x.textContent=t; x.classList.add('on'); clearTimeout(TT); TT=setTimeout(function(){ x.classList.remove('on'); },1600); }
 
 function refresh(){
   try{ renderSetup(); render(); }
-  catch(err){ document.getElementById('list').innerHTML='<div class="sn warn">Error: '+esc(err.message)+'</div>'; }
+  catch(err){ el('due').innerHTML='<div class="empty"><b style="color:var(--bad)">Something broke</b><p>'+esc(err.message)+'</p></div>'; }
   renderSaveState();
   if(!STORE_OK) storageWarning();
 }
 function storageWarning(){
-  if(document.getElementById('noStore')) return;
+  if(el('noStore')) return;
   var w=document.createElement('div');
-  w.id='noStore'; w.className='card'; w.style.borderColor='var(--crit)';
-  w.innerHTML='<h2 style="color:var(--crit)">Preview only — nothing is being saved</h2><div class="note">You are viewing this inside a chat preview, where browser storage is switched off. Download the file and open it from your phone or computer, then everything saves normally.</div>';
-  document.querySelector('.wrap').insertBefore(w, document.querySelector('.card'));
+  w.id='noStore'; w.className='banner';
+  w.innerHTML='<b>Preview only, nothing is being saved.</b> Browser storage is off here. Open the app from your phone or computer and everything saves normally.';
+  document.querySelector('.wrap').insertBefore(w, el('pastBar'));
 }
 
 try{ LAST=JSON.stringify(DB); localStorage.setItem(KEY,LAST); localStorage.setItem(MKEY,JSON.stringify(META)); }
