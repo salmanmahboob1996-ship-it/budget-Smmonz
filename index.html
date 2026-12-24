@@ -105,10 +105,13 @@
   td.n input{text-align:right;font-variant-numeric:tabular-nums}
   tr.hrow{cursor:pointer} tr.hrow:hover td{background:var(--paid)}
   .warn{color:var(--crit);font-weight:700}
+  /* salary stays masked until the eye button is tapped */
+  .hidepay #ccSalary,.hidepay #ccLoan,.hidepay #cfgSalary,.hidepay #cfgLoan{-webkit-text-security:disc}
+  .eye{padding:3px 10px;font-size:11.5px;margin-left:4px}
   footer{font-size:11px;color:var(--muted);margin-top:22px;text-align:center;font-weight:600}
 </style>
 </head>
-<body>
+<body class="hidepay">
 <div class="wrap">
 
   <div class="kicker">Personal budget</div>
@@ -396,7 +399,7 @@ function removeLine(C,id){
 }
 
 /* ---------- render ---------- */
-var CUR, VIEW, EDIT=null, PAID={};
+var CUR, VIEW, EDIT=null, PAID={}, SHOWPAY=false;
 function render(){
   var today=todayISO();
   CUR=cycleOf(today);
@@ -425,7 +428,9 @@ function render(){
   }
 
   document.getElementById('cycleSub').innerHTML=human(cd.start)+' → '+human(cd.end)+
-    ' · working salary <b>'+fmt(C.cfg.salary-C.cfg.loan)+'</b> (salary '+fmt(C.cfg.salary)+' − big credit '+fmt(C.cfg.loan)+', auto-deducted)';
+    ' · working salary <b>'+pay(C.cfg.salary-C.cfg.loan)+'</b>'+
+    (SHOWPAY?' (salary '+fmt(C.cfg.salary)+' − big credit '+fmt(C.cfg.loan)+', auto-deducted)':'')+
+    ' <button class="eye" onclick="togglePay()">'+(SHOWPAY?'Hide salary':'Show salary')+'</button>';
   document.getElementById('today').textContent=live?('Today '+human(today)):(MON[cd.em-1]+' '+cd.ey);
 
   var lines=C.lines.slice().sort(function(x,y){ return x.date<y.date?-1:(x.date>y.date?1:0); });
@@ -816,6 +821,13 @@ function resetAll(){
   if(!confirm('Erase everything and start fresh? Your saved JSON file is not touched.')) return;
   try{ [KEY,MKEY].concat(OLDKEYS).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   location.reload();
+}
+/* never remembered: every time the app opens, the salary starts hidden */
+function pay(n){ return SHOWPAY?fmt(n):'••••••'; }
+function togglePay(){
+  SHOWPAY=!SHOWPAY;
+  document.body.classList.toggle('hidepay',!SHOWPAY);
+  render();                                    /* not refresh(): keeps unsaved Setup edits */
 }
 function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
