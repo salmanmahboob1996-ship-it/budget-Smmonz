@@ -11,8 +11,8 @@ expenses are added.
 
 ## Where the data lives
 
-In this browser's `localStorage`, and nowhere else. The app has no server and
-makes no network calls — nothing about your money leaves the phone. The
+In this browser's `localStorage`, and nowhere else. The app has no server, and
+nothing about your money leaves the phone. The only thing it loads is its font. The
 repository holds no personal detail whatsoever: no amounts, no salary, no
 payment names, no dates. A new user builds their own list under Setup; everything
 of yours — names, due days, amounts, balances and every past cycle — comes back
@@ -27,6 +27,13 @@ reads it back.
 iOS gives a web page no way to write to a file on its own, so this step is
 manual by necessity. The app counts how many changes have happened since the
 last save and nags once they pile up.
+
+## Balances
+
+Type the Main and Monthly balances once. After that they go down by themselves
+when a bill reaches its date, when you tick one, or when you log an expense.
+Typing a balance again always wins. Groceries are a single transfer on payday,
+listed with the other regular payments.
 
 ## Cycles
 

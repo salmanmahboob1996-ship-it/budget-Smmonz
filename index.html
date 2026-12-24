@@ -74,13 +74,16 @@
   .big.bad{color:var(--bad)}
   .pace{font-size:14px;color:var(--tx2);margin-top:10px}
   .pace b{color:var(--tx);font-weight:600}
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:18px;background:var(--line);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .split{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:18px;background:var(--line);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
   .split>div{background:var(--surface);padding:12px 14px}
-  .split .k{font-size:12px;color:var(--tx2);font-weight:500}
-  .split .v{font-size:19px;font-weight:600;margin-top:2px}
+  .split .k{font-size:11.5px;color:var(--tx2);font-weight:500}
+  .split .v{font-size:17px;font-weight:600;margin-top:2px}
   .days{margin-top:16px}
-  .track{height:6px;background:var(--sunk);border-radius:999px;overflow:hidden}
-  .track>i{display:block;height:100%;background:var(--tx);border-radius:999px;transform-origin:left;transition:transform .8s var(--ease)}
+  .track{position:relative;height:8px;background:var(--sunk);border-radius:999px;margin-top:38px}
+  .track>i{display:block;height:100%;width:0;background:var(--acc);border-radius:999px;transition:width .8s var(--ease)}
+  .track.over>i{background:var(--warn)}
+  .track>b{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;background:var(--tx);border-radius:2px}
+  .track>em{position:absolute;top:-21px;font-size:11px;font-style:normal;font-weight:600;color:var(--tx2);transform:translateX(-50%)}
   .days .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:7px;font-weight:500}
 
   /* ---------- section heads ---------- */
@@ -90,6 +93,7 @@
 
   /* ---------- accounts ---------- */
   .accts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acct.wide{grid-column:1/-1}
   .acct{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 14px 12px;box-shadow:var(--shadow);
     transition:border-color .25s}
   .acct:focus-within{border-color:var(--tx2)}
@@ -171,12 +175,10 @@
   .note{font-size:12.5px;color:var(--tx2);line-height:1.55;margin-bottom:12px}
   .err{font-size:12px;color:var(--bad);margin-top:6px;min-height:0}
 
-  .add{padding:14px 16px 16px;border-top:1px solid var(--line);background:var(--sunk)}
-  .add .fgrid{grid-template-columns:1fr 110px}
-  .add .acctsel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .seg{padding:9px 0;text-align:center;font-size:13px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--tx2);cursor:pointer}
-  .seg.on{background:var(--tx);color:var(--bg);border-color:transparent}
-
+  .log{padding:14px 16px 16px;margin-top:20px}
+  .logrow{display:grid;grid-template-columns:104px 1fr auto;gap:8px}
+  .already{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);margin-top:12px;cursor:pointer}
+  .already input{width:18px;height:18px;accent-color:var(--acc)}
   .edit{padding:12px 16px 16px;background:var(--sunk);border-top:1px solid var(--line)}
 
   table{width:100%;border-collapse:collapse;font-size:13px}
@@ -230,29 +232,38 @@
 
       <!-- the one number -->
       <section class="hero reveal" style="--i:1">
-        <div class="lab"><span class="dot" id="heroDot"></span><span id="heroLab">Left to spend</span></div>
+        <div class="lab"><span class="dot" id="heroDot"></span><span id="heroLab">Safe to spend today</span></div>
         <div class="big" id="heroNum">0</div>
         <div class="pace" id="heroPace"></div>
         <div class="split">
-          <div><div class="k">Free money</div><div class="v num" id="heroFree">0</div></div>
-          <div><div class="k">Groceries left</div><div class="v num" id="heroGroc">0</div></div>
+          <div><div class="k">Left this cycle</div><div class="v num" id="heroLeft">0</div></div>
+          <div><div class="k">Bills to pay</div><div class="v num" id="heroBills">0</div></div>
+          <div><div class="k">Saved</div><div class="v num" id="heroSaved">0</div></div>
         </div>
         <div class="days">
-          <div class="track"><i id="dayBar" style="transform:scaleX(0)"></i></div>
-          <div class="cap"><span id="dayTxt"></span><span id="dayEnd"></span></div>
+          <div class="track" id="track"><i id="spentBar"></i><b id="todayMark"></b><em id="todayLab">Today</em></div>
+          <div class="cap"><span id="spentTxt"></span><span id="dayTxt"></span></div>
         </div>
+      </section>
+
+      <!-- fast logging -->
+      <section class="panel log reveal" style="--i:2">
+        <div class="logrow">
+          <input type="number" inputmode="decimal" id="exAmt" placeholder="Amount" aria-label="Amount">
+          <input type="text" id="exName" placeholder="What for?" aria-label="What for, optional">
+          <button class="btn pri" onclick="addExtra()">Log</button>
+        </div>
+        <label class="already"><input type="checkbox" id="exIn">Already taken off my Main balance</label>
+        <div class="err" id="exErr"></div>
       </section>
 
       <!-- accounts -->
       <section class="reveal" style="--i:2;margin-top:28px">
         <div class="sh"><h2>Your accounts</h2><span>type what the bank shows</span></div>
         <div class="accts">
-          <div class="acct"><label for="bMain"><i style="background:#3b82f6"></i>Main</label>
+          <div class="acct wide"><label for="bMain"><i style="background:#3b82f6"></i>Main</label>
             <input type="number" inputmode="decimal" id="bMain" placeholder="—">
             <div class="should" id="sMain"></div></div>
-          <div class="acct"><label for="bWeek"><i style="background:var(--acc)"></i>Weekly</label>
-            <input type="number" inputmode="decimal" id="bWeek" placeholder="—">
-            <div class="should" id="sWeek"></div></div>
           <div class="acct"><label for="bMonth"><i style="background:#e0704a"></i>Monthly</label>
             <input type="number" inputmode="decimal" id="bMonth" placeholder="—">
             <div class="should" id="sMonth"></div></div>
@@ -265,34 +276,22 @@
     </div>
 
     <div class="col-r">
-      <!-- where the salary went -->
-      <section class="reveal" style="--i:3">
-        <div class="sh"><h2>Where your salary went</h2><button class="pill" id="btnPay" onclick="togglePay()">Show salary</button></div>
-        <div class="panel" id="flow"></div>
-      </section>
-
       <!-- bills -->
-      <section class="reveal" style="--i:4;margin-top:26px">
-        <div class="sh"><h2>Bills &amp; payments</h2><span id="billNote"></span></div>
+      <section class="reveal" style="--i:4">
+        <div class="sh"><h2>Coming up</h2><span id="billNote"></span></div>
         <div class="panel">
           <div id="due"></div>
-          <div class="add">
-            <div class="fgrid">
-              <label class="f"><span>Extra expense</span><input type="text" id="exName" placeholder="e.g. speeding fine"></label>
-              <label class="f"><span>Amount</span><input type="number" inputmode="decimal" id="exAmt" placeholder="0"></label>
-              <div class="acctsel" id="exAcct">
-                <button class="seg on" data-a="main" type="button">Main</button>
-                <button class="seg" data-a="weekly" type="button">Weekly</button>
-                <button class="seg" data-a="monthly" type="button">Monthly</button>
-              </div>
-            </div>
-            <div class="err" id="exErr"></div>
-            <div class="acts" style="margin-top:10px"><button class="btn pri" onclick="addExtra()">Log expense</button></div>
-          </div>
         </div>
         <details class="fold" id="paidFold">
           <summary><span>Already paid<small id="paidSum"></small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></summary>
           <div class="body" style="padding:0" id="paid"></div>
+        </details>
+        <details class="fold">
+          <summary><span>Where your salary went</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></summary>
+          <div class="body" style="padding:0">
+            <div style="padding:12px 16px"><button class="pill" id="btnPay" onclick="togglePay()">Show salary</button></div>
+            <div id="flow" style="border-top:1px solid var(--line)"></div>
+          </div>
         </details>
       </section>
 
@@ -364,6 +363,7 @@ var KEY='budget_v1';
 var MKEY='budget_v1_meta';
 var OLDKEYS=['salman_budget_v1','salman_budget_v1_meta'];
 
+var GROCERIES=2000;   /* starting amount only; edit it under Regular payments */
 var DEFAULT={ cfg:{salary:0, loan:0, startDay:28, personal:0, buffer:0}, tpl:[], cycles:{} };
 
 var STORE_OK=true;
@@ -430,6 +430,28 @@ function migrate(db){
     });
     delete C.extras;
   });
+
+  /* groceries are one fixed transfer on payday, not weeks to track */
+  if(!db.grocDone){
+    var now=cycleOf(todayISO());
+    if(db.tpl.length){
+      db.tpl=db.tpl.filter(function(t){ return t.a!=='weekly'; });
+      db.tpl.unshift({id:'t'+(++db.seq), n:'Groceries transfer', g:'Groceries', d:db.cfg.startDay, v:GROCERIES, a:'main', end:''});
+    }
+    Object.keys(db.cycles).forEach(function(key){
+      if(key<now) return;                      /* finished cycles keep their record */
+      var C=db.cycles[key], T=db.tpl[0];
+      C.lines=C.lines.filter(function(l){ return !(l.a==='weekly'&&l.src==='t'); });
+      C.noWeekly=1;
+      if(T&&T.g==='Groceries') C.lines.push({id:'L'+(++db.seq), tid:T.id, n:T.n, g:T.g, d:T.d, v:T.v, a:T.a, date:dateIn(T.d,key), src:'t'});
+    });
+    db.grocDone=1;
+  }
+  Object.keys(db.cycles).forEach(function(key){
+    var C=db.cycles[key];
+    if(!C.taken) C.taken={};
+    if(!C.balAt){ C.balAt={}; ['main','monthly'].forEach(function(k){ if(has(C,k)) C.balAt[k]=todayISO(); }); }
+  });
   return db;
 }
 function cfgCopy(c){ return {salary:+c.salary||0, loan:+c.loan||0, personal:+c.personal||0, buffer:+c.buffer||0,
@@ -472,7 +494,7 @@ function dateIn(day,key,startDay){
 function lineActive(line,key){ return !line.end || key <= line.end; }
 
 function newCycle(key){
-  var C={ cfg:cfgCopy(DB.cfg), lines:[], paid:{}, gone:{}, bal:{main:'',weekly:'',monthly:'',out:''} };
+  var C={ cfg:cfgCopy(DB.cfg), lines:[], paid:{}, gone:{}, taken:{}, balAt:{}, noWeekly:1, bal:{main:'',weekly:'',monthly:'',out:''} };
   DB.tpl.forEach(function(t){
     if(!lineActive(t,key)) return;
     C.lines.push({id:'L'+(++DB.seq), tid:t.id, n:t.n, g:t.g, d:+t.d, v:+t.v, a:t.a, date:dateIn(t.d,key), src:'t'});
@@ -503,61 +525,75 @@ function removeLine(C,id){
 }
 
 /* ================================================================
-   THE MONEY MATHS — one place, plain rules
-   W  = salary − loan                         (what actually lands)
-   S  = what you typed in "Saved"; if empty, the savings target
-   G  = groceries budget (Weekly-account lines). It stays in the Weekly
-        account until you spend it, so ticking a week never counts it as spent.
-   P  = bills ticked as paid (everything except groceries)
-   U  = bills not ticked yet, per account
-   Free money (plan)  = W − all payments − S
-   Main should hold   = free money + unpaid Main bills
-   Monthly should hold= unpaid Monthly bills
-   Should be in your 3 accounts = W − P − S
-   Left to spend      = Main + Weekly + Monthly − bills still to pay
-   The shortfall splits into: groceries spent, free money spent from Main
-   without logging it, and anything missing from Monthly.
+   THE MONEY MATHS: one place, plain rules
+   W     = salary - loan                     (what actually lands)
+   S     = what you typed in Saved; if empty, the savings target
+   P     = bills ticked as paid, the groceries transfer included
+   U     = bills not ticked yet, per account
+   Budget            = W - regular bills - S (yours to spend this cycle)
+   Main should hold  = budget - logged expenses + unpaid Main bills
+   Left              = Main + Monthly - bills still to pay
+   Safe today        = left / days left, today included
+   Pace              = budget spread evenly over the cycle, against what is gone
    ================================================================ */
 function has(C,k){ return C.bal[k]!=='' && C.bal[k]!=null; }
+/* one-offs logged on the old Weekly account were paid out of the groceries transfer */
+function counts(C,l){ return !(C.noWeekly && l.a==='weekly'); }
 function calc(C){
-  var today=todayISO();
-  var W=C.cfg.salary-C.cfg.loan, total=0, P=0, nPaid=0, G=0, Gfut=0, U={main:0,monthly:0};
+  var W=C.cfg.salary-C.cfg.loan, total=0, extras=0, P=0, nPaid=0, U={main:0,monthly:0};
   C.lines.forEach(function(l){
-    var v=+l.v; total+=v;
-    if(l.a==='weekly'){ G+=v; if(l.date>today) Gfut+=v; return; }
-    if(PAID[l.id]){ P+=v; nPaid++; } else U[l.a]=(U[l.a]||0)+v;
+    if(!counts(C,l)) return;
+    var v=+l.v; total+=v; if(l.src==='x') extras+=v;
+    if(l.a==='weekly' || PAID[l.id]){ P+=v; nPaid++; } else U[l.a]=(U[l.a]||0)+v;
   });
   var st=savingsTarget(C.cfg,W);
   var personal=+(C.cfg.personal||0), buffer=+(C.cfg.buffer||0);
   var T=(st.mode==='auto') ? Math.max(0,W-total-(personal+buffer)) : st.target;
   var savedTyped=has(C,'out');
   var S=savedTyped ? +C.bal.out : T;
-  var free=W-total-S;
-  var should={main:Math.max(0,free+U.main), weekly:Gfut, monthly:U.monthly};
-  var typed=has(C,'main')&&has(C,'weekly')&&has(C,'monthly');
-  var B=(+C.bal.main||0)+(+C.bal.weekly||0)+(+C.bal.monthly||0);
-  var r={W:W,total:total,P:P,nPaid:nPaid,G:G,Gfut:Gfut,U:U,T:T,S:S,st:st,savedTyped:savedTyped,
-         free:free,should:should,typed:typed,B:B};
-  r.expected=W-P-S;
-  if(typed){
-    r.left=B-U.main-U.monthly;
-    r.groc=+C.bal.weekly;
-    r.freeNow=r.left-r.groc;
-    r.gap=B-r.expected;
-    r.grocSpent=G-(+C.bal.weekly);
-    r.freeSpent=(free+U.main)-(+C.bal.main);
-    r.monthDiff=(+C.bal.monthly)-U.monthly;
-  }else{
-    r.groc=Gfut;
-    r.freeNow=free;
-    r.left=Math.max(0,free)+Gfut;
-    r.gap=null;
-  }
+  var free=W-total-S, typed=has(C,'main');
+  var main=typed ? +C.bal.main : Math.max(0,free+U.main);
+  var month=has(C,'monthly') ? +C.bal.monthly : U.monthly;     /* not typed = assume the bills money is there */
+  var r={W:W,P:P,nPaid:nPaid,U:U,T:T,S:S,st:st,savedTyped:savedTyped,free:free,typed:typed,
+         should:{main:Math.max(0,free+U.main), monthly:U.monthly}, B:main+month, expected:W-P-S};
+  r.left=r.B-U.main-U.monthly;
+  r.budget=free+extras;
+  r.spent=r.budget-r.left;
+  r.gap=r.B-r.expected;
+  r.freeSpent=(free+U.main)-main;
+  r.monthDiff=month-U.monthly;
   return r;
 }
 
+/* ---------- balances that move by themselves ----------
+   A bill reaching its date, a tick, or a logged expense lowers the balance you
+   typed. Typing a balance again always wins. taken = what was lowered, so an
+   untick can put it back. */
+function take(C,l){
+  if((l.a!=='main'&&l.a!=='monthly') || !has(C,l.a)) return false;
+  C.bal[l.a]=r2(+C.bal[l.a]-(+l.v)); C.taken[l.id]={a:l.a,v:+l.v}; return true;
+}
+function giveBack(C,id){
+  var t=C.taken[id]; if(!t) return false;
+  delete C.taken[id];
+  if(has(C,t.a)) C.bal[t.a]=r2(+C.bal[t.a]+t.v);
+  return true;
+}
+function r2(n){ return Math.round(n*100)/100; }
+function autoTake(C,today){
+  C.lines.forEach(function(l){
+    if(C.paid[l.id]!==undefined || C.taken[l.id] || today<l.date) return;
+    if(C.balAt[l.a] && l.date>C.balAt[l.a]) take(C,l);
+  });
+}
+function typedBalance(C,k,val){
+  C.bal[k]=val; C.balAt[k]=todayISO();
+  Object.keys(C.taken).forEach(function(id){ if(C.taken[id].a===k) delete C.taken[id]; });
+  save();
+}
+
 /* ---------- render ---------- */
-var CUR, VIEW, EDIT=null, PAID={}, EXA='main', SHOWPAY=false;
+var CUR, VIEW, EDIT=null, PAID={}, SHOWPAY=false;
 var ICON={
   check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   pen:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/></svg>'
@@ -586,6 +622,7 @@ function render(){
     ? '<b>Next cycle</b> starts '+human(cd.start)+'. Salary in early? Fill it in here.'
     : '<b>Finished cycle.</b> Changes here stay in this cycle only.';
   if(!C){ renderHistory(); return; }
+  if(live){ autoTake(C,today); save(); }
 
   PAID={};
   C.lines.forEach(function(l){
@@ -597,17 +634,14 @@ function render(){
   var MS=86400000, ds=new Date(cd.start+'T00:00:00'), de=new Date(cd.end+'T00:00:00');
   var totalD=Math.round((de-ds)/MS)+1;
   var dayN=live?Math.min(totalD,Math.max(1,Math.round((new Date(today+'T00:00:00')-ds)/MS)+1)):(future?0:totalD);
-  DAYS={total:totalD, n:dayN, left:live?(totalD-dayN+1):(future?totalD:0)};
-  el('dayBar').style.transform='scaleX('+(dayN/totalD)+')';
-  el('dayTxt').textContent=live?('Day '+dayN+' of '+totalD):(future?('Starts '+human(cd.start)):'Finished');
-  el('dayEnd').textContent=live?(DAYS.left+' days left'):(future?(totalD+' days'):'');
+  DAYS={total:totalD, n:dayN, left:live?(totalD-dayN+1):(future?totalD:0), end:cd.end, live:live, future:future};
 
   /* balances */
-  var map={main:'bMain',weekly:'bWeek',monthly:'bMonth',out:'bOut'};
+  var map={main:'bMain',monthly:'bMonth',out:'bOut'};
   Object.keys(map).forEach(function(k){
     var inp=el(map[k]);
     if(document.activeElement!==inp) inp.value=(C.bal[k]==null?'':C.bal[k]);
-    inp.oninput=function(){ C.bal[k]=inp.value; save(); numbers(C); };
+    inp.oninput=function(){ typedBalance(C,k,inp.value); numbers(C); };
   });
 
   renderBills(C);
@@ -615,38 +649,41 @@ function render(){
   renderCycleCfg(C,live);
   renderHistory();
 }
-var DAYS={total:30,n:1,left:30};
+var DAYS={total:30,n:1,left:30,end:'',live:true,future:false};
 
 function numbers(C){
   var r=calc(C);
 
-  /* hero */
-  var neg=r.left<0;
-  el('heroLab').textContent=r.typed ? (neg?'Over budget by':'Left to spend') : 'Left to spend (plan)';
+  /* hero: one number for today */
+  var neg=r.left<0, today=DAYS.live&&!neg;
+  el('heroLab').textContent=neg?'Over budget by':(today?'Safe to spend today':(DAYS.future?'Left to spend':'Left over'))+(r.typed?'':' (plan)');
   el('heroDot').className='dot'+(r.typed?(neg?' bad':''):' plan');
   el('heroNum').className='big'+(neg?' bad':'');
-  el('heroNum').innerHTML=fmt(Math.abs(r.left))+'<small>SAR</small>';
-  var pace='';
-  if(!r.typed) pace='Type your Main, Weekly and Monthly balances below to see the real number.';
-  else if(neg) pace='Bills still due are more than what is in your accounts.';
-  else if(DAYS.left>0) pace='About <b class="num">'+fmt(r.left/DAYS.left)+'</b> a day for the next '+DAYS.left+' days.';
-  else pace='Cycle finished.';
+  el('heroNum').innerHTML=fmt(today?r.left/Math.max(1,DAYS.left):Math.abs(r.left))+'<small>SAR</small>';
+
+  /* pace: even spending across the cycle against what is really gone */
+  var share=DAYS.n/DAYS.total, ahead=Math.round(r.budget*share-r.spent), pace='';
+  if(!r.typed) pace='Type your Main balance below to see the real number.';
+  else if(neg) pace='Bills still to pay are more than what is in your accounts.';
+  else if(DAYS.live && r.budget>0) pace=(Math.abs(ahead)<1?'Exactly on pace':'<b class="num">'+fmt(Math.abs(ahead))+'</b> '+(ahead>0?'under pace':'over pace'))+
+    ', with '+DAYS.left+' day'+(DAYS.left===1?'':'s')+' to go.';
+  else if(DAYS.future) pace='About <b class="num">'+fmt(r.left/DAYS.total)+'</b> a day.';
   el('heroPace').innerHTML=pace;
-  el('heroFree').textContent=fmt(r.freeNow);
-  el('heroFree').style.color=r.freeNow<0?'var(--bad)':'';
-  el('heroGroc').textContent=fmt(r.groc);
+  el('heroLeft').textContent=fmt(r.left);
+  el('heroLeft').style.color=neg?'var(--bad)':'';
+  el('heroBills').textContent=fmt(r.U.main+r.U.monthly);
+  el('heroSaved').textContent=fmt(r.S);
+  el('spentBar').style.width=(r.budget>0?Math.min(100,Math.max(0,r.spent/r.budget*100)):(r.spent>0?100:0))+'%';
+  el('track').className='track'+(DAYS.live&&ahead<0?' over':'');
+  el('todayMark').style.left=(share*100)+'%';
+  el('todayLab').style.left=Math.min(94,Math.max(6,share*100))+'%';
+  el('todayMark').classList.toggle('hide',!DAYS.live); el('todayLab').classList.toggle('hide',!DAYS.live);
+  el('spentTxt').textContent='Spent '+fmt(Math.max(0,r.spent))+' of '+fmt(Math.max(0,r.budget));
+  el('dayTxt').textContent=DAYS.live?('Day '+DAYS.n+' of '+DAYS.total):(DAYS.future?(DAYS.total+' days'):'Finished');
 
   /* account cards */
   card('sMain', r.should.main, C.bal.main, 'main');
   card('sMonth', r.should.monthly, C.bal.monthly, 'monthly');
-  var wh='Weeks not started <b>'+fmt(r.Gfut)+'</b>';
-  if(has(C,'weekly')){
-    var wb=+C.bal.weekly;
-    if(wb+0.5<r.Gfut) wh+='<br>'+tag('warn',fmt(r.Gfut-wb)+' over groceries plan');
-    else if(DAYS.left>0) wh+='<br>'+tag('ok','≈ '+fmt(wb/DAYS.left)+' a day');
-    else wh+='<br>'+tag('ok','On track');
-  }else wh+='<br>'+tag('mut','Not typed yet');
-  el('sWeek').innerHTML=wh;
   var outLbl=r.st.mode==='pct' ? Math.round(C.cfg.savingsPct*100)+'% of salary' : (r.st.mode==='fixed'?'target':'suggested');
   var oh='Target <b>'+fmt(r.T)+'</b> <span style="color:var(--mut)">'+(r.st.mode==='pct'?'· '+outLbl:'')+'</span>';
   if(r.savedTyped){
@@ -655,31 +692,27 @@ function numbers(C){
   }else oh+='<br>'+tag('mut','Not typed yet');
   el('sOut').innerHTML=oh;
 
-  var hint='';
-  if(r.savedTyped && Math.round(r.S)!==Math.round(r.T))
-    hint='Main uses what you actually saved ('+fmt(r.S)+'), not the target ('+fmt(r.T)+').';
-  el('acctHint').textContent=hint;
+  el('acctHint').textContent='Main and Monthly go down by themselves when a bill is due or you log an expense. Retype one any time to correct it.';
 
   /* where the salary went */
   var f='';
   f+=row('Salary', pay(C.cfg.salary));
   f+=row('Loan', '− '+pay(C.cfg.loan), 'taken automatically');
   f+=row('You received', pay(r.W), '', 'sub');
-  f+=row('Bills paid', '− '+fmt(r.P), r.nPaid+' ticked, groceries not included');
+  f+=row('Bills paid', '− '+fmt(r.P), r.nPaid+' ticked, groceries included');
   f+=row('Saved', '− '+fmt(r.S), r.savedTyped?'what you moved out':'target, nothing typed yet');
-  f+=row('Should be in Main + Weekly + Monthly', fmt(r.expected),
-         'bills to pay '+fmt(r.U.main+r.U.monthly)+' · groceries '+fmt(r.G)+' · free '+fmt(r.free), 'sub');
+  f+=row('Should be in Main + Monthly', fmt(r.expected),
+         'bills to pay '+fmt(r.U.main+r.U.monthly)+' · free '+fmt(r.free), 'sub');
   if(r.typed){
     f+=row('Actually in them', fmt(r.B));
     var any=false;
-    if(Math.round(r.grocSpent)>=1){ any=true; f+=row('Spent on groceries', fmt(r.grocSpent), 'from Weekly, as planned', 'res'); }
     if(Math.round(r.freeSpent)>=1){ any=true; f+=row('Spent from Main', fmt(r.freeSpent), 'free money, not logged as an expense', 'res warn'); }
     if(Math.round(r.monthDiff)<=-1){ any=true; f+=row('Missing from Monthly', fmt(-r.monthDiff), 'bills money that left early', 'res bad'); }
-    var extra=Math.round(r.gap+Math.max(0,r.grocSpent)+Math.max(0,r.freeSpent)-Math.min(0,r.monthDiff));
+    var extra=Math.round(r.gap+Math.max(0,r.freeSpent)-Math.min(0,r.monthDiff));
     if(extra>=1){ any=true; f+=row('More than expected', '+'+fmt(extra), 'refund, gift or untyped income', 'res ok'); }
     if(!any) f+=row('Everything accounted for', '0', '', 'res ok');
   }else{
-    f+=row('Actually in them', '—', 'type your balances');
+    f+=row('Actually in them', '?', 'type your Main balance');
   }
   el('flow').innerHTML=f;
 }
@@ -691,7 +724,6 @@ function card(id,target,actual,k){
     if(Math.abs(d)<1) h+='<br>'+tag('ok','On track');
     else if(d>0) h+='<br>'+tag('ok','+'+fmt(d)+' extra');
     else if(k==='main') h+='<br>'+tag('warn',fmt(-d)+' spent');
-    else if(k==='weekly') h+='<br>'+tag('warn',fmt(-d)+' over');
     else h+='<br>'+tag('bad',fmt(-d)+' short for bills');
   }else h+='<br>'+tag('mut','Not typed yet');
   el(id).innerHTML=h;
@@ -703,11 +735,11 @@ function row(l,r,small,cls){
 function countPaid(C){ var n=0; C.lines.forEach(function(l){ if(PAID[l.id]) n++; }); return n; }
 
 /* ---------- bills list ---------- */
-var ORDER=['Debt','Home','Connectivity','Subscriptions','Car','Personal','Weekly account','Extras'];
+var ORDER=['Groceries','Debt','Home','Connectivity','Subscriptions','Car','Personal','Weekly account','Extras'];
 function renderBills(C){
   var lines=C.lines.slice().sort(function(x,y){ return x.date<y.date?-1:(x.date>y.date?1:0); });
   var due=lines.filter(function(l){ return !PAID[l.id]; }), done=lines.filter(function(l){ return PAID[l.id]; });
-  var dueSum=due.reduce(function(a,l){return a+ +l.v},0), doneSum=done.reduce(function(a,l){return a+ +l.v},0);
+  var sum=function(a){ return a.reduce(function(n,l){ return n+(counts(C,l)?+l.v:0); },0); }, dueSum=sum(due), doneSum=sum(done);
   el('billNote').textContent=due.length?(fmt(dueSum)+' still to pay'):'';
   el('paidSum').textContent=done.length?(done.length+' · '+fmt(doneSum)):'';
 
@@ -716,11 +748,31 @@ function renderBills(C){
     host.innerHTML='<div class="empty"><b>No payments yet</b><p>Add your regular payments in Settings, or load a saved file.</p>'+
       '<div class="acts"><button class="btn pri" onclick="openFold(\'setup\')">Add payments</button><button class="btn" onclick="openFold(\'hist\')">Load a file</button></div></div>';
   }else if(!due.length){
-    host.innerHTML='<div class="empty"><b>All paid</b><p>Nothing left to pay this cycle.</p></div>';
-  }else groupInto(host,C,due);
+    host.innerHTML='<div class="empty"><b>All paid</b><p>'+nextUp()+'</p></div>';
+  }else dateInto(host,C,due);
   var ph=el('paid'); ph.innerHTML='';
   if(done.length) groupInto(ph,C,done);
   else ph.innerHTML='<div class="empty"><p>Nothing ticked yet.</p></div>';
+}
+/* bills in the order they will hit you */
+function daysTo(iso){ return Math.round((new Date(iso+'T00:00:00')-new Date(todayISO()+'T00:00:00'))/86400000); }
+function when(iso){ var n=daysTo(iso); return n<0?'Overdue':n===0?'Today':n===1?'Tomorrow':'In '+n+' days'; }
+function dateInto(host,C,arr){
+  var parts=VIEW===CUR ? [['Overdue',function(n){return n<0}],['Next 7 days',function(n){return n>=0&&n<=7}],['Later',function(n){return n>7}]]
+                       : [['By date',function(){return true}]];
+  parts.forEach(function(p){
+    var a=arr.filter(function(l){ return p[1](daysTo(l.date)); }); if(!a.length) return;
+    var gh=document.createElement('div'); gh.className='grp';
+    gh.innerHTML='<span>'+p[0]+'</span><span>'+fmt(a.reduce(function(s,l){return s+ +l.v},0))+'</span>';
+    host.appendChild(gh);
+    a.forEach(function(l){ host.appendChild(billRow(C,l)); if(EDIT===l.id) host.appendChild(editRow(C,l)); });
+  });
+}
+function nextUp(){
+  if(VIEW!==CUR) return 'Nothing left to pay in this cycle.';
+  var key=shiftKey(CUR,1), best=null;
+  DB.tpl.forEach(function(t){ if(!lineActive(t,key)) return; var d=dateIn(+t.d,key); if(!best||d<best.d) best={d:d,n:t.n,v:t.v}; });
+  return best ? 'Next is '+esc(best.n)+', '+fmt(best.v)+' on '+human(best.d)+'.' : 'Nothing left to pay this cycle.';
 }
 function groupInto(host,C,arr){
   var groups={}; arr.forEach(function(l){ (groups[l.g]=groups[l.g]||[]).push(l); });
@@ -734,18 +786,23 @@ function groupInto(host,C,arr){
   });
 }
 var ACCT={main:'Main',weekly:'Weekly',monthly:'Monthly'};
+function acctOptions(cur){ return ['main','monthly'].concat(cur==='weekly'?['weekly']:[]).map(function(a){
+  return '<option value="'+a+'"'+(cur===a?' selected':'')+'>'+ACCT[a]+'</option>'; }).join(''); }
 function billRow(C,l){
   var done=!!PAID[l.id];
   var r=document.createElement('div');
   r.className='bill'+(done?' done':'');
   r.innerHTML='<span class="ck">'+ICON.check+'</span>'+
-    '<span class="nm">'+esc(l.n)+'<small>'+(ACCT[l.a]||esc(l.a))+' · '+human(l.date)+'</small></span>'+
+    '<span class="nm">'+esc(l.n)+'<small>'+(!done&&VIEW===CUR?when(l.date)+', ':'')+human(l.date)+' · '+(ACCT[l.a]||esc(l.a))+(counts(C,l)?'':', inside groceries')+'</small></span>'+
     '<span class="am">'+fmt(l.v)+'</span>'+
     '<span class="ed" role="button" aria-label="Edit">'+ICON.pen+'</span>';
   r.onclick=function(ev){
     if(ev.target.closest('.ed')){ EDIT=(EDIT===l.id?null:l.id); render(); return; }
-    C.paid[l.id]=!done; save(); render();
-    toast(done?'Marked unpaid':'Paid: '+l.n);
+    C.paid[l.id]=!done;
+    var moved=false;
+    if(done) moved=giveBack(C,l.id); else if(VIEW>=CUR) moved=take(C,l);
+    save(); render();
+    toast((done?'Marked unpaid':'Paid: '+l.n)+(moved?'. '+ACCT[l.a]+' is now '+fmt(+C.bal[l.a]):''));
   };
   return r;
 }
@@ -758,17 +815,18 @@ function editRow(C,l){
       '<label class="f"><span>Day</span><input type="number" inputmode="numeric" id="edD" value="'+(+l.d)+'"></label>'+
       '<label class="f"><span>Group</span><input type="text" id="edG" value="'+esc(l.g)+'"></label>'+
       '<label class="f"><span>Account</span><select id="edA">'+
-        ['main','weekly','monthly'].map(function(a){ return '<option value="'+a+'"'+(l.a===a?' selected':'')+'>'+ACCT[a]+'</option>'; }).join('')+
+        acctOptions(l.a)+
       '</select></label></div>'+
     '<div class="hint">Changes stay in this cycle.'+(l.src==='t'?' This line stops following your regular list once changed.':'')+'</div>'+
     '<div class="acts"><button class="btn pri" id="edOk">Done</button><button class="btn danger" id="edDel">Remove from this cycle</button></div>';
   d.onclick=function(ev){ ev.stopPropagation(); };
   var get=function(id){ return d.querySelector('#'+id); };
   var apply=function(){
+    var was=giveBack(C,l.id);
     l.n=get('edN').value; l.g=get('edG').value.trim()||'Other';
     l.v=+get('edV').value||0; l.a=get('edA').value;
     l.d=Math.min(31,Math.max(1,+get('edD').value||1));
-    l.date=dateIn(l.d,VIEW); l.edited=true; save();
+    l.date=dateIn(l.d,VIEW); l.edited=true; if(was) take(C,l); save();
   };
   ['edN','edG','edV','edD'].forEach(function(id){ get(id).oninput=apply; });
   get('edA').onchange=apply;
@@ -776,29 +834,25 @@ function editRow(C,l){
   get('edDel').onclick=function(){
     if(!confirm('Remove "'+l.n+'" from this cycle?')) return;
     if(l.src==='t'&&l.tid) C.gone[l.tid]=1;
-    removeLine(C,l.id); EDIT=null; save(); render();
+    giveBack(C,l.id); removeLine(C,l.id); EDIT=null; save(); render();
   };
   return d;
 }
 
-/* ---------- extra expense ---------- */
-el('exAcct').addEventListener('click',function(ev){
-  var b=ev.target.closest('.seg'); if(!b) return;
-  EXA=b.dataset.a;
-  this.querySelectorAll('.seg').forEach(function(s){ s.classList.toggle('on',s===b); });
-});
+/* ---------- log an expense: amount, then Log ---------- */
 function addExtra(){
-  var n=el('exName').value.trim(), v=+el('exAmt').value;
-  if(!n||!v){ el('exErr').textContent=!n?'Give it a name.':'Enter an amount.'; return; }
+  var n=el('exName').value.trim()||'Expense', v=+el('exAmt').value;
+  if(!(v>0)){ el('exErr').textContent='Enter an amount.'; return; }
   el('exErr').textContent='';
   var C=DB.cycles[VIEW]; if(!C) return;
-  var cd=cycleDates(VIEW), date=(VIEW===CUR)?todayISO():cd.start;
-  var id='L'+(++DB.seq);
-  C.lines.push({id:id, n:n, g:'Extras', d:dayOf(date), v:v, a:EXA, date:date, src:'x', edited:true});
-  C.paid[id]=true;
-  el('exName').value=''; el('exAmt').value='';
-  save(); render(); toast('Logged '+fmt(v)+' from '+ACCT[EXA]);
+  var cd=cycleDates(VIEW), date=(VIEW===CUR)?todayISO():cd.start, id='L'+(++DB.seq);
+  var l={id:id, n:n, g:'Extras', d:dayOf(date), v:v, a:'main', date:date, src:'x', edited:true};
+  C.lines.push(l); C.paid[id]=true;
+  var moved=(VIEW>=CUR && !el('exIn').checked) ? take(C,l) : false;
+  el('exName').value=''; el('exAmt').value=''; el('exIn').checked=false;
+  save(); render(); toast('Logged '+fmt(v)+(moved?'. Main is now '+fmt(+C.bal.main):''));
 }
+['exAmt','exName'].forEach(function(id){ el(id).addEventListener('keydown',function(ev){ if(ev.key==='Enter') addExtra(); }); });
 
 /* ---------- navigation ---------- */
 function goCycle(step){
@@ -854,7 +908,7 @@ function renderSetup(){
       '<label class="f"><span>Day</span><input type="number" inputmode="numeric" value="'+t.d+'" data-i="'+i+'" data-k="d"></label>'+
       '<label class="f"><span>Group</span><input type="text" value="'+esc(t.g)+'" data-i="'+i+'" data-k="g"></label>'+
       '<label class="f"><span>Account</span><select data-i="'+i+'" data-k="a">'+
-        ['main','weekly','monthly'].map(function(a){ return '<option value="'+a+'"'+(t.a===a?' selected':'')+'>'+a+'</option>'; }).join('')+'</select></label>'+
+        acctOptions(t.a)+'</select></label>'+
       '<label class="f"><span>Ends</span><input type="text" value="'+esc(t.end||'')+'" data-i="'+i+'" data-k="end" placeholder="YYYY-MM"></label>'+
       '<div class="f" style="justify-content:end"><button class="btn danger" type="button" onclick="delLine('+i+')">Remove</button></div>';
     b.appendChild(d);
@@ -883,7 +937,7 @@ function renderHistory(){
   var h='<table><thead><tr><th>Cycle</th><th style="text-align:right">Payments</th><th style="text-align:right">Extras</th><th style="text-align:right">Free</th></tr></thead><tbody>';
   keys.forEach(function(k){
     var C=DB.cycles[k], cd=cycleDates(k), tot=0, ex=0;
-    C.lines.forEach(function(l){ if(l.src==='x') ex+=+l.v; else tot+=+l.v; });
+    C.lines.forEach(function(l){ if(!counts(C,l)) return; if(l.src==='x') ex+=+l.v; else tot+=+l.v; });
     var tag=(k===CUR?' · now':'')+(k===VIEW&&k!==CUR?' · open':'');
     h+='<tr class="hrow" onclick="openCycle(\''+k+'\')"><td>'+MON[cd.em-1]+' '+cd.ey+'<span style="color:var(--mut)">'+tag+'</span></td>'+
        '<td class="n">'+fmt(tot)+'</td><td class="n">'+fmt(ex)+'</td><td class="n">'+fmt((C.cfg.salary-C.cfg.loan)-tot-ex)+'</td></tr>';
@@ -967,7 +1021,7 @@ function togglePay(){
   el('btnPay').textContent=SHOWPAY?'Hide salary':'Show salary';
   if(DB.cycles[VIEW]) numbers(DB.cycles[VIEW]);
 }
-function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function fmt(n){ return (Math.round(n)||0).toLocaleString('en-US'); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 var TT;
 function toast(t){ var x=el('toast'); x.textContent=t; x.classList.add('on'); clearTimeout(TT); TT=setTimeout(function(){ x.classList.remove('on'); },1600); }
